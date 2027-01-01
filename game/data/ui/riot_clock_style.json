@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "_comment": "第六章作乱时钟计量槽的唯一样式数据面（用户 2027-01-01 确认：参考 Vesna_Alter 血条纤细潇洒飘逸风格但去蝴蝶、改红/铁锈/金；V2 整图无刻度（红/铁锈/金，无蝴蝶），窗口空白由运行时按剩余回合填充 1/12 步进，下方数字显示 X/12）。外框整图由 game_material 生成（job imycfyau3be11e9，候选 0 已人工 approve），本地只做抠像/蒙版/缩放，不手绘。",
+  "style": {
+    "frame_texture_key": "riot.clock_frame",
+    "window_mask_path": "res://data/ui/riot_clock_masks/riot_clock_window.png",
+    "frame_width": 900.0,
+    "reference_width": 520.0,
+    "fallback_frame_height": 99.05,
+    "bar_rect": {
+      "x": 78.25,
+      "y": 39.87,
+      "w": 363.5,
+      "h": 19.56
+    },
+    "hp_fill": [
+      "#D2352C",
+      "#7E1D1A"
+    ],
+    "shield_fill": [
+      "#C9A14A",
+      "#6E4A3A"
+    ],
+    "lost_fill": [
+      "#1E1412",
+      "#120C0A"
+    ],
+    "text_color": "#E8C56A",
+    "font_size": 20,
+    "tick_color": "#F0D58C",
+    "tick_font_size": 34,
+    "score_color": "#E8C56A",
+    "score_font_size": 20
+  }
+}

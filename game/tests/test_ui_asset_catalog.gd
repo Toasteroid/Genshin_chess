@@ -62,8 +62,8 @@ func _run() -> void:
 	_check("assets/ui 根目录三张背景/叠图已登记（未登记 %s）" %
 		(str(top_unregistered) if not top_unregistered.is_empty() else "0"), top_unregistered.is_empty())
 	_check("同一文件不被两个 key 重复登记（重复 %s）" % str(duplicate_paths), duplicate_paths.is_empty())
-	_check("清单登记文件数 %d（应 212，含 AI 日志全屏背景与标题填充底图）、key 数 %d（应 182）" % [registered.size(), CatalogClass.keys().size()],
-		registered.size() == 212 and CatalogClass.keys().size() == 182)
+	_check("清单登记文件数 %d（应 213，含 AI 日志全屏背景与标题填充底图、作乱时钟计量槽 V2）、key 数 %d（应 183）" % [registered.size(), CatalogClass.keys().size()],
+		registered.size() == 213 and CatalogClass.keys().size() == 183)
 
 	# 路线按钮：AI 整图生成（normal/hover），active/focus 尚未生成；完整登记来源。
 	var route_entry: Dictionary = CatalogClass.describe("geo.route_button")
@@ -720,6 +720,40 @@ func _run() -> void:
 		boss_img != null and absf(2100.0 / 400.0 - 900.0 / (900.0 * 400.0 / 2100.0)) < 0.001
 		and window_alpha <= 0.01 and left_window_alpha <= 0.01 and wing_alpha >= 0.99)
 
+
+	# 2027-01-01：第六章作乱时钟计量槽 V2（红/铁锈/金；中央时钟 + 上弦钥匙/芝麻链；无蝴蝶无刻度；绿幕整图 + 本地蒙版）
+	var riot_entry: Dictionary = CatalogClass.describe("riot.clock_frame")
+	var riot_prov: Dictionary = riot_entry.get("provenance", {}) as Dictionary
+	var riot_srcs: Array = riot_prov.get("sources", []) as Array
+	var riot_src: Dictionary = riot_srcs[0] if riot_srcs.size() == 1 else {}
+	var riot_path: String = CatalogClass.path("riot.clock_frame")
+	var riot_tex: Texture2D = UiStyleClass.ui_texture("riot.clock_frame")
+	var riot_mask_path: String = "res://data/ui/riot_clock_masks/riot_clock_window.png"
+	var riot_mask_tex: Texture2D = load(riot_mask_path) as Texture2D
+	var riot_ok: bool = (riot_tex != null and riot_tex.get_size() == Vector2(2100, 400)
+		and FileAccess.file_exists(riot_path)
+		and str(riot_prov.get("pipeline", "")) == "game_material.image"
+		and str(riot_prov.get("model", "")) == "doubao-seedream-5-5-261028"
+		and str(riot_prov.get("selection", "")) == "manual"
+		and str(riot_src.get("job_id", "")) == "imycfyau3be11e9"
+		and int(riot_src.get("index", -1)) == 0 and bool(riot_src.get("approved", false))
+		and str(riot_src.get("processing", "")) == "green_screen_chroma_key_local + despill + alpha_premultiplied_lanczos_resize"
+		and int((riot_src.get("source_size", [0, 0]) as Array)[0]) == 2688 and int((riot_src.get("source_size", [0, 0]) as Array)[1]) == 512
+		and int((riot_src.get("final_size", [0, 0]) as Array)[0]) == 2100 and int((riot_src.get("final_size", [0, 0]) as Array)[1]) == 400
+		and str(riot_src.get("sha256", "")) == "db9cbbf33381ce1d3aaa59c7b3151ce0ed826388f46f5ed4911e6d759d34a9c8"
+		and str(riot_src.get("sha256", "")) == FileAccess.get_sha256(riot_path)
+		and str(riot_src.get("source_sha256", "")) == "2c89a7dce8a3422c1988fd0f57a8f2742879277cbbb3737c1ea4efacc98614d3"
+		and str(riot_src.get("mask_path", "")) == riot_mask_path
+		and riot_mask_tex != null and riot_mask_tex.get_size() == Vector2(2100, 400)
+		and str(riot_src.get("mask_sha256", "")) == FileAccess.get_sha256(riot_mask_path)
+		and (riot_src.get("refs", []) as Array).size() == 0)
+	_check("作乱时钟计量槽 V2：清单登记 + game_material job imycfyau3be11e9 #0（人工验收）+ 2688×512→2100×400 + 绿幕抠像/蒙版 sha256 一致 + 无参考图", riot_ok)
+	var riot_img: Image = riot_tex.get_image() if riot_tex != null else null
+	var riot_window_alpha: float = riot_img.get_pixel(600, 200).a if riot_img != null else 1.0
+	var riot_center_alpha: float = riot_img.get_pixel(1050, 190).a if riot_img != null else 0.0
+	_check("计量槽整图 2100×400（900×171.43 等比不拉伸）；窗口透明（alpha=%.2f），中央时钟不透明（alpha=%.2f）" % [riot_window_alpha, riot_center_alpha],
+		riot_img != null and absf(2100.0 / 400.0 - 900.0 / (900.0 * 400.0 / 2100.0)) < 0.001
+		and riot_window_alpha <= 0.01 and riot_center_alpha >= 0.99)
 
 	# 2026-12-31：Vesna's Operation Room 全屏 AI 日志背景 + 标题填充底图（黑金渐变蒙版艺术字）
 	var ai_bg_entry: Dictionary = CatalogClass.describe("panel.ai_log_background")

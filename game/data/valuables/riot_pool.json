@@ -1,0 +1,1015 @@
+{
+  "schema_version": 1,
+  "volume": "vol6",
+  "id": "riot_pool",
+  "tiers": {
+    "A": {
+      "hp": 10,
+      "score": 13
+    },
+    "B": {
+      "hp": 7,
+      "score": 9
+    },
+    "C": {
+      "hp": 4,
+      "score": 5
+    },
+    "D": {
+      "hp": 2,
+      "score": 3
+    },
+    "E": {
+      "hp": 1,
+      "score": 2
+    }
+  },
+  "items": [
+    {
+      "id": "A_piano",
+      "tier": "A",
+      "name": "钢琴",
+      "pool_title": "钢琴",
+      "text": "你举起手里的锤子，狠狠地砸向了一架三角钢琴。显然，你粗糙的手不适合弹钢琴，甚至不知道它怎么打开——但你仍然这么做了。你不想知道钢琴如何演奏，也并不屑于对虚伪的文明卑躬屈膝。",
+      "image": "res://assets/ui/valuables/items/A_piano.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6hfcec1e",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+        "sheet_bbox": [
+          32,
+          368,
+          604,
+          1000
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "6dafe5bfc38a835e8b3d5c6f05f8c6eb64da9bb79422d9340cf99508c6fdbae4",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "A_cello",
+      "tier": "A",
+      "name": "大提琴",
+      "pool_title": "大提琴",
+      "text": "你抓起那把大提琴，像抡起一具装满了旧时代叹息的木棺，重重砸向墙壁。琴身在撞击中裂开，琴弦发出最后一声走调的惨叫。听说贵族们用它拉奏过不少哀歌，可惜他们从没为贝特佳勒湖拉过一曲。现在它安静了，满地都是断掉的弦和木片。",
+      "image": "res://assets/ui/valuables/items/A_cello.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6hfcec1e",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+        "sheet_bbox": [
+          576,
+          352,
+          972,
+          1036
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "35316d8b0377f08f6e625927a01655093e6de72a0aeb831faceff8040c0006f9",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "A_curio_cabinet",
+      "tier": "A",
+      "name": "博古架",
+      "pool_title": "博古架",
+      "text": "你举起锤子，照着那座雕花博古架狠狠砸下去。架子上的瓶瓶罐罐叮当作响，像一排等着领赏的贵族。你没有停下，一锤接一锤，直到整座架子散成一堆木条和碎瓷。这些东西被擦拭得一尘不染，却从没见过雪原上冻僵的手。现在它们和灰尘一起躺在地上，倒是很般配——哈哈！",
+      "image": "res://assets/ui/valuables/items/A_curio_cabinet.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6hfcec1e",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+        "sheet_bbox": [
+          1064,
+          312,
+          1488,
+          1084
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "21164697de76a2c31a8ded3aa04451299086308fc31ebe3499fbd80b2ff04a95",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "A_record_player",
+      "tier": "A",
+      "name": "唱片机",
+      "pool_title": "唱片机",
+      "text": "你捧起那台黄铜镶边的唱片机，高高举过头顶，然后摔在地上。唱针在碎裂的瞬间划出一道刺耳的噪音，像把旧世界最后的体面撕了个口子。唱片还在转，发出沙哑的、变了调的歌声。你一脚踩停它——这声音太像剧院里的咏叹调了，而你今天心情不好，并不想听歌。",
+      "image": "res://assets/ui/valuables/items/A_record_player.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6hfcec1e",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+        "sheet_bbox": [
+          1500,
+          416,
+          2024,
+          1004
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "d4ffb6d46712a647398f334f0d2dc775a32a75b26ebf3a838ec9d345dbec112c",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "A_matryoshka",
+      "tier": "A",
+      "name": "套娃玩具",
+      "pool_title": "套娃玩具",
+      "text": "你抓起那个彩绘套娃，一层层掰开、砸碎，直到最小的那个也裂成几片。它装着一层又一层的“体面”，就像这座城市把虚伪藏在文明里面，把掠夺藏在秩序里面。你看着满地散开的木壳，忽然觉得有点可笑：原来贵族连玩具都要分出高低贵贱。",
+      "image": "res://assets/ui/valuables/items/A_matryoshka.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6hfcec1e",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+        "sheet_bbox": [
+          28,
+          1124,
+          552,
+          1620
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "5616c17d78c063b8d7ce38f7ad71289bad48d2eb706d8387a71e7a8b15ebdd28",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "A_birch_juice",
+      "tier": "A",
+      "name": "桦树汁",
+      "pool_title": "桦树汁",
+      "text": "你抄起那几瓶封装精致的桦树汁，对着石柱一瓶接一瓶地砸碎。透明的液体顺着墙流下来，带着一点甜味。听说这是至冬贵族的养生饮品，采自最干净的雪林——可妖精村的孩子连干净的水都喝不上几口。你砸碎最后一瓶，用舌头在柱子上舔了舔，觉得这甜味真让人恶心。",
+      "image": "res://assets/ui/valuables/items/A_birch_juice.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6hfcec1e",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+        "sheet_bbox": [
+          552,
+          1108,
+          1024,
+          1664
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "f8924ba6e32e25dce896b8b9e9c6ac2f37b0a02da5a053f2ce608895b759f717",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "A_mora_crate",
+      "tier": "A",
+      "name": "摩拉箱",
+      "pool_title": "摩拉箱",
+      "text": "你端起这个箱子的时候，摇晃了几下，发出摩拉之间相互碰撞的，悦耳的“叮铃叮铃”的声音。你心中窃喜，却转念一想：在血海深仇面前，摩拉又算个什么？！于是，此刻的你超脱三界之外，不在五行之中，手起锤落，亵渎了神圣的摩拉。",
+      "image": "res://assets/ui/valuables/items/A_mora_crate.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6hfcec1e",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+        "sheet_bbox": [
+          1028,
+          1160,
+          1552,
+          1644
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "f9ebc0e6df540b02244bb75efa6438981c5c3037224092d839e9a8a69b736b5a",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "B_floor_clock",
+      "tier": "B",
+      "name": "落地钟",
+      "pool_title": "落地钟",
+      "text": "你抡起锤子砸向那座半人高的落地钟。黄铜钟摆还在晃荡着，像在给你数拍子——你干脆一锤把钟面砸了个对穿。时间？妖精活了几百年，最不缺的就是时间。但这座城市的时间，从现在开始，归我们说了算。",
+      "image": "res://assets/ui/valuables/items/B_floor_clock.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6sf4f7ba",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+        "sheet_bbox": [
+          80,
+          36,
+          488,
+          1052
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "28f73ca40d339adcf9424c2824fc6c673b31d77f67d0f684782bdea46544d490",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "B_silk_tapestry",
+      "tier": "B",
+      "name": "丝绸挂毯",
+      "pool_title": "丝绸挂毯",
+      "text": "你扯下墙上那幅织着安娜丝塔夏头像的丝绸挂毯，用匕首对着脸划开一道大口子，再把它扔进火里。织物烧焦的气味很难闻，但你笑得很痛快。这些丝线大概织了几百个工时，而摧毁它只需要三秒钟——就像贝特佳勒湖，几百年的寿命与骄傲，毁掉也只要一梭子子弹。",
+      "image": "res://assets/ui/valuables/items/B_silk_tapestry.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6sf4f7ba",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+        "sheet_bbox": [
+          524,
+          176,
+          1396,
+          836
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "a946f7675d9eb85f705c6a8931815aa0dcbda5f97166e5019f6faf764f5697d2",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "B_glass_cabinet",
+      "tier": "B",
+      "name": "玻璃酒柜",
+      "pool_title": "玻璃酒柜",
+      "text": "你一脚踹碎了酒柜的玻璃门，里面那些标着外邦年份的酒瓶叮叮当当滚了一地。你抄起一瓶最贵的，不看标签，直接砸在墙角。酒液混着玻璃碴流了一地，像稀释过的金血。反正你也品不出好坏，只知道这玩意儿以前不配出现在你的餐桌上。",
+      "image": "res://assets/ui/valuables/items/B_glass_cabinet.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6sf4f7ba",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+        "sheet_bbox": [
+          1420,
+          56,
+          1996,
+          1032
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "eb74f341df1b2b08203035adf59b29f19447152b4247467230002a7db87d8306",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "B_carved_bed",
+      "tier": "B",
+      "name": "雕花木床",
+      "pool_title": "雕花木床",
+      "text": "你举起撬棍，照着那张雕着天鹅绒帷幔的四柱床猛砸下去。床板裂开的声响，居然有点像冬宫大门被撞开时的动静。你忽然想起自己睡了几十年的干草铺，觉得这张床塌得理所应当。",
+      "image": "res://assets/ui/valuables/items/B_carved_bed.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6sf4f7ba",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+        "sheet_bbox": [
+          28,
+          1180,
+          1040,
+          1980
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "d6faac157707b4d9d274be9ff1e596421fc9a26d055cde491e8e991792ecd961",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "B_silver_tea_set",
+      "tier": "B",
+      "name": "银质茶具套装",
+      "pool_title": "银质茶具套装",
+      "text": "你抓起茶壶和杯碟，像摔炮一样一个接一个往地上砸。银器发出的脆响很好听，但你更想听它们主人的哭声。这套茶具擦得能照出人影，可惜照不出湖底的尸骨。你踩过满地的银片，鞋底发出咯吱咯吱的声音。",
+      "image": "res://assets/ui/valuables/items/B_silver_tea_set.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6sf4f7ba",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+        "sheet_bbox": [
+          584,
+          900,
+          1448,
+          1448
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "3a9386e412287bcae4ac70f1734ff536c1bf806d5fe989c2672957fbf6fd09d1",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "B_crystal_chandelier",
+      "tier": "B",
+      "name": "水晶吊灯",
+      "pool_title": "大型冰晶吊灯",
+      "text": "你搬来梯子，拼尽全力用锤子敲碎了那盏冬宫风格的水晶吊灯。无数冰蓝碎片砸下来，像一场人造的暴风雪。你站在碎片中间，觉得这比冬宫穹顶的圣光顺眼多了——至少它碎得够实在，对吧？",
+      "image": "res://assets/ui/valuables/items/B_crystal_chandelier.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn6sf4f7ba",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+        "sheet_bbox": [
+          1292,
+          1028,
+          1992,
+          1996
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "5318ef949d77e93d117e7dd98be63d9b600b9093dd4fc8201d720cd2a14430c8",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "C_bookshelf",
+      "tier": "C",
+      "name": "书架与精装书",
+      "pool_title": "木制书架与精装书",
+      "text": "你把书架推倒，抽出那些烫金封皮的书，一页页撕开丢进火里。你认不全上面的字，但无所谓。那些字教人服从、教人优雅、教人把黑麦面包咽下去还要感恩。纸张烧起来很快，就像它们守卫的那个世界一样。",
+      "image": "res://assets/ui/valuables/items/C_bookshelf.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7200f9c8",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+        "sheet_bbox": [
+          40,
+          48,
+          644,
+          1020
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "eb0c2c3c8df3cb3d78749fecd90a8e4534cbaef3394129bc0feb3fdfd24086f8",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "C_dressing_table",
+      "tier": "C",
+      "name": "梳妆台",
+      "pool_title": "梳妆台与镜面",
+      "text": "你抓起壁炉上的铜烛台，照镜子就是一通猛砸。裂开的镜面把你的脸切成好几块，看起来像冬宫广场上那面被砸碎的仪仗队徽章。碎片扎进木框的时候，你心里那股堵得发慌的东西，终于松动了那么一点点。",
+      "image": "res://assets/ui/valuables/items/C_dressing_table.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7200f9c8",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+        "sheet_bbox": [
+          708,
+          52,
+          1324,
+          1016
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "f8b358fcd376ec0c228b4a3ccf6ff1978f71f91123dd1eda8351a11f1ee6c9f8",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "C_sewing_machine",
+      "tier": "C",
+      "name": "缝纫机",
+      "pool_title": "纺车/缝纫机",
+      "text": "你一脚踢翻那台老式缝纫机，踩断它的木架。这些针线曾经缝过贵妇的裙摆、缝过小姐的手套，却从没给过妖精村一件过冬的衣裳。你抡起锤子砸在铸铁机头上，当的一声，比任何军号都提神。",
+      "image": "res://assets/ui/valuables/items/C_sewing_machine.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7200f9c8",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+        "sheet_bbox": [
+          1368,
+          264,
+          2020,
+          836
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "e99e1e3a5138ea3cb8710bb23db6cce4d436a3d61a28277991e0866ae7b3505c",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "C_oil_painting",
+      "tier": "C",
+      "name": "壁挂式油画",
+      "pool_title": "壁挂式油画（风景/肖像）",
+      "text": "你砸开玻璃外框，用刀划烂画布上那片虚假的田园风光。画里的草绿得发腻，天蓝得不真实，没有自己同胞的金血，也没有雪原上的寒风。你啐了一口，把它扯下来当柴火。",
+      "image": "res://assets/ui/valuables/items/C_oil_painting.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7200f9c8",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+        "sheet_bbox": [
+          32,
+          1100,
+          656,
+          1964
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "3cbb6dfe4ea62b14a5aa1725165241086c93c82c233e5566322a5d9c7ea7f3e8",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "C_ceramic_set",
+      "tier": "C",
+      "name": "陶瓷家具",
+      "pool_title": "成套陶瓷餐具",
+      "text": "你抄起桌上的大盘子往墙上一甩，陶瓷碎裂声连成一片。盘子上的花纹是贵族纹章，边缘描着金线。你想起阿廖沙捧着黑面包的样子，觉得这些盘子碎得太晚了，早该在几百年前就碎成一地渣。",
+      "image": "res://assets/ui/valuables/items/C_ceramic_set.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7200f9c8",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+        "sheet_bbox": [
+          688,
+          1052,
+          1356,
+          2000
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "13582621698d0a90cc030c45a673c94e284a71201d548251f75be391a9e3b699",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "C_brass_gramophone",
+      "tier": "C",
+      "name": "黄铜留声机",
+      "pool_title": "黄铜留声机",
+      "text": "你抄起留声机的喇叭，连根拔起，再一脚踹翻唱盘。唱片还在转，发出扭曲刺耳的噪音，像水妖被掐住脖子的歌声。你砸烂了它，然后忽然安静下来——安静得有点吓人。",
+      "image": "res://assets/ui/valuables/items/C_brass_gramophone.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7200f9c8",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+        "sheet_bbox": [
+          1388,
+          1080,
+          2020,
+          1992
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "a92e3bdbce123edc290e3b91212d89df4b9fd5ede6d1572d0def6fee83821340",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "D_round_table",
+      "tier": "D",
+      "name": "小圆桌",
+      "pool_title": "小圆桌与杯碟",
+      "text": "你顺手掀翻门厅的小圆桌，上面没来得及收拾的杯碟哗啦啦碎了一地。动作太流畅，你都没意识到自己已经砸完了一套下午茶。这些东西的主人大概正准备享用，现在只能蹲在地上捡瓷片了——如果他们还活着的话。",
+      "image": "res://assets/ui/valuables/items/D_round_table.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7d6d632c",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+        "sheet_bbox": [
+          48,
+          252,
+          676,
+          964
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "652a2633a3185e20979ed24ab0bfbf8f6f9e306a4963c2b8d5b7fa02ce5ee5fb",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "D_photo_frame",
+      "tier": "D",
+      "name": "家庭相框",
+      "pool_title": "相框与家庭画像",
+      "text": "你把墙上的相框挨个砸下来。玻璃裂开时，画像里的脸扭曲成一团。你踩过那张全家福，听到底片下发出轻微的“咔嚓”声。你想起妖精村也有过这样的合照，只是后来大家都不再提了。",
+      "image": "res://assets/ui/valuables/items/D_photo_frame.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7d6d632c",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+        "sheet_bbox": [
+          736,
+          216,
+          1288,
+          912
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "7ad7a7b836e3605887fc50ed0a44346c9a934e0e3e0680fde61212b3fba7cf80",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "D_liquor_crate",
+      "tier": "D",
+      "name": "一箱烈酒",
+      "pool_title": "一箱烈酒",
+      "text": "你抬脚踹翻了木箱，瓶子互相碰撞碎裂，烈酒漫过地面。火把凑近，蓝色的火苗蹿了起来。你退后两步，看它烧，觉得这股烈性才像至冬——以及至冬人——真正该有的味道。",
+      "image": "res://assets/ui/valuables/items/D_liquor_crate.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7d6d632c",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+        "sheet_bbox": [
+          1328,
+          256,
+          2024,
+          940
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "35a367b03ffa676f2940c11d03228b013336fdbb66fadd23030e02cdf9257256",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "D_typewriter",
+      "tier": "D",
+      "name": "旧式打字机",
+      "pool_title": "旧式打字机",
+      "text": "你双手举起那台沉重的打字机，照着地板砸下去。键帽崩飞，字锤歪向一边。这台机器曾经敲出过无数份命令、报表和公文，现在它自己终于成了废纸篓里的一堆废铁。",
+      "image": "res://assets/ui/valuables/items/D_typewriter.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7d6d632c",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+        "sheet_bbox": [
+          20,
+          1196,
+          680,
+          1804
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "2571a373623a65c9536b7c41f0485a29f6bd95bd9c3fb961b0c013240f244b94",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "D_flowerpot",
+      "tier": "D",
+      "name": "花盆与盆景",
+      "pool_title": "窗边花盆与冰晶盆景",
+      "text": "你一锤子把窗台的花盆砸碎，泥土和半枯的花枝撒了一地。这盆景修剪得十分体面，可惜它在室内待得太久，已经忘了外面的雪原是什么味道。你踩过花盆碎片，顺手把窗框也砸歪了。",
+      "image": "res://assets/ui/valuables/items/D_flowerpot.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7d6d632c",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+        "sheet_bbox": [
+          692,
+          1128,
+          1332,
+          1844
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "6f69fd495b083c738fd4f018323616e199af42bf83de6f41bc9a9d3f9b6ccd71",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "D_wooden_chest",
+      "tier": "D",
+      "name": "木制衣箱",
+      "pool_title": "木制衣箱",
+      "text": "你撬开铜锁，把箱子里的华服一件件扯出来，扔进火里。丝绸烧焦卷曲，像垂死的蝶。这些衣服主人一辈子没去过前线，却用妖精和人类的血换来了这一箱体面。火舌吞掉最后一件时，你合上了空箱子，一锤砸裂了它。",
+      "image": "res://assets/ui/valuables/items/D_wooden_chest.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7d6d632c",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+        "sheet_bbox": [
+          1336,
+          1224,
+          2020,
+          1796
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "ba934903c28cc35a3e61ab0e6b920c8c4ca9c9fa12a543821bf1c5a60c6e1e66",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "E_earthen_jar",
+      "tier": "E",
+      "name": "粗陶水罐",
+      "pool_title": "粗陶水罐",
+      "text": "你随手一挥，粗陶水罐碎在墙角。里面残存的冷水泼了一地，和碎陶片混在一起，像极了妖精村那些永远端不平的粗陶碗。你顿了顿，又踩了一脚。",
+      "image": "res://assets/ui/valuables/items/E_earthen_jar.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7m5202f6",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+        "sheet_bbox": [
+          104,
+          224,
+          616,
+          904
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "0e8e3270f084b965c0a51087b476df418e4d002ade0cb332e68d9fd88d315b66",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "E_wooden_stool",
+      "tier": "E",
+      "name": "木制凳子",
+      "pool_title": "木制凳子",
+      "text": "你一脚踹翻那张矮木凳，凳子腿咔嚓断了。它什么都没做错，只是刚好挡在你面前。就像这座城市里的普通人一样，挡在复仇的路上，那就只能碎掉。",
+      "image": "res://assets/ui/valuables/items/E_wooden_stool.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7m5202f6",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+        "sheet_bbox": [
+          732,
+          236,
+          1316,
+          948
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "4151e9db10dd16653bcefb8b1d01341a678348c2e2294fd9c03196f0c4f5f4e5",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "E_copper_candlestick",
+      "tier": "E",
+      "name": "铜制烛台",
+      "pool_title": "铜制烛台",
+      "text": "你顺手把烛台从墙上拽下来，砸得变形。蜡烛滚到火堆旁，很快融成一滩红蜡。这东西照不亮冬宫深处的黑暗，倒是能点着这间屋子——挺好。",
+      "image": "res://assets/ui/valuables/items/E_copper_candlestick.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7m5202f6",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+        "sheet_bbox": [
+          1484,
+          84,
+          1872,
+          968
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "b13ef87752fb658a43aea095d3f48e0e522a2970eb2e2f89c6c6b930fed64b2a",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "E_rye_basket",
+      "tier": "E",
+      "name": "一篮黑麦面包",
+      "pool_title": "一篮黑麦面包",
+      "text": "你抓起篮子把面包全倒在地上，然后用靴子挨个踩扁。你盯着那些被踩扁的黑色面包，忽然觉得胃里发苦——妖精村的孩子连这个都吃不上几回。现在谁也别吃了。",
+      "image": "res://assets/ui/valuables/items/E_rye_basket.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7m5202f6",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+        "sheet_bbox": [
+          24,
+          1196,
+          712,
+          1824
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "d08eb9dbb5681ed0f717edba5fa4f16cd747e294389570768c35975089a63e04",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "E_wall_clock",
+      "tier": "E",
+      "name": "挂钟",
+      "pool_title": "墙上的挂钟",
+      "text": "你拿撬棍敲碎了挂钟的玻璃面，指针停在某一刻。你不知道它停的是几点，也不想知道。你只希望这三天的时间过得再慢一点，慢到够你把这整座广场都砸干净。",
+      "image": "res://assets/ui/valuables/items/E_wall_clock.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7m5202f6",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+        "sheet_bbox": [
+          768,
+          1064,
+          1280,
+          1880
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "643b244494c688ed0f80d0e77754f521cb3494816ebbde7a387511c76648da86",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    },
+    {
+      "id": "E_drawer",
+      "tier": "E",
+      "name": "小抽屉",
+      "pool_title": "小木柜/抽屉",
+      "text": "你一脚把抽屉整个踹出来，里面的票据、针线、小剪子撒了一地。你蹲下看了一眼，又站起来，把空柜子朝窗户扔过去。木框撞碎玻璃，风灌进来，把纸片吹得满屋子都是。",
+      "image": "res://assets/ui/valuables/items/E_drawer.png",
+      "provenance": {
+        "game_material_job_id": "imycgbn7m5202f6",
+        "sheet_index": 0,
+        "source_file": "out/img-00.png",
+        "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+        "sheet_bbox": [
+          1336,
+          1152,
+          2012,
+          1892
+        ],
+        "final_size": [
+          512,
+          512
+        ],
+        "final_sha256": "0e9255e674202f3fc920373e504f512f58ac4688b4937e1ddc2c28cdf5822760",
+        "processing": "green_screen_chroma_key_local + component_cluster_slice + alpha_premultiplied_lanczos_resize"
+      }
+    }
+  ],
+  "gift_boxes": [
+    {
+      "tier": "A",
+      "job_id": "imycg52n75e5790",
+      "index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "00584e30d072bb944e36056cda279c737b1f87ac560fe2b47862cfab7675f622",
+      "background_removed": "green_border_flood",
+      "crop_bbox": [
+        105,
+        110,
+        920,
+        920
+      ],
+      "final_size": [
+        128,
+        128
+      ],
+      "path": "res://assets/ui/valuables/gift_A.png",
+      "sha256": "e497143ff1ed04988ba131067124ca48ea3c0ce56e0d8d970823c55c0186439b"
+    },
+    {
+      "tier": "B",
+      "job_id": "imycg52ne4f0374",
+      "index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "6286edd61dd8d91769894986d01f8acd8bf6da6bd86141e1e493d711c8a3640f",
+      "background_removed": "green_border_flood",
+      "crop_bbox": [
+        138,
+        150,
+        893,
+        878
+      ],
+      "final_size": [
+        128,
+        128
+      ],
+      "path": "res://assets/ui/valuables/gift_B.png",
+      "sha256": "34a6b295456399ee6a891f9f6db5bc0811d4913980f14e257e7bd5cd87309c69"
+    },
+    {
+      "tier": "C",
+      "job_id": "imycg52nk292519",
+      "index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "6e9d5bacabf866af7a7c03707e369fd8520f1df209bb1dd87d7d1edabfbb730c",
+      "background_removed": "green+white_border_flood",
+      "crop_bbox": [
+        84,
+        97,
+        942,
+        925
+      ],
+      "final_size": [
+        128,
+        128
+      ],
+      "path": "res://assets/ui/valuables/gift_C.png",
+      "sha256": "cd6be50e4462e2715b4613ab4579e6806658596a205f025a547b940f9eb7228b"
+    },
+    {
+      "tier": "D",
+      "job_id": "imycg52nq4154bf",
+      "index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "c0357776d28c1e46b51b8add9e7a1b7d94d8ba19e55ad6b2e3efeb8714bcc5cd",
+      "background_removed": "green+white_border_flood + main_component_crop",
+      "crop_bbox": [
+        104,
+        169,
+        912,
+        851
+      ],
+      "final_size": [
+        128,
+        128
+      ],
+      "path": "res://assets/ui/valuables/gift_D.png",
+      "sha256": "8475cfdfcc306921af773de866209d6211f2b9afc7118f8bccb30d9f09aba942"
+    },
+    {
+      "tier": "E",
+      "job_id": "imycg52nw2062e5",
+      "index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "711add4067b63906c921911b76d4fd1c039d3ef9d65a4900e19ba4102ad3ea31",
+      "background_removed": "green+white_border_flood",
+      "crop_bbox": [
+        138,
+        212,
+        885,
+        807
+      ],
+      "final_size": [
+        128,
+        128
+      ],
+      "path": "res://assets/ui/valuables/gift_E.png",
+      "sha256": "8d89103dc35e9cef808155b9b84bc1a08b74dae89bbef896ed2475261ca1497f"
+    }
+  ],
+  "skill_icons": [
+    {
+      "id": "riot_wild_strike",
+      "job_id": "imycgbn7ua5c899",
+      "index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d301f9efc8fd9830ced871a008c3cf42a17ad88b502fd8f4290a4cffa213f930",
+      "sheet_bbox": [
+        52,
+        292,
+        464,
+        728
+      ],
+      "used_bbox": [
+        69,
+        309,
+        448,
+        713
+      ],
+      "final_size": [
+        64,
+        64
+      ],
+      "path": "res://assets/ui/char_skill_assets/riot/riot_wild_strike.png",
+      "sha256": "45354046806a044bfdc58bf9ba4f3899da992ef9456ae652983905557df31e65"
+    },
+    {
+      "id": "riot_sweep",
+      "job_id": "imycgbn7ua5c899",
+      "index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d301f9efc8fd9830ced871a008c3cf42a17ad88b502fd8f4290a4cffa213f930",
+      "sheet_bbox": [
+        540,
+        300,
+        1000,
+        720
+      ],
+      "used_bbox": [
+        556,
+        318,
+        982,
+        705
+      ],
+      "final_size": [
+        64,
+        64
+      ],
+      "path": "res://assets/ui/char_skill_assets/riot/riot_sweep.png",
+      "sha256": "56230784ea916a759e95b2e02d3fd9789d8e72db19756c45e5dbc8284dc613d4"
+    },
+    {
+      "id": "riot_sabotage",
+      "job_id": "imycgbn7ua5c899",
+      "index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d301f9efc8fd9830ced871a008c3cf42a17ad88b502fd8f4290a4cffa213f930",
+      "sheet_bbox": [
+        1060,
+        296,
+        1496,
+        720
+      ],
+      "used_bbox": [
+        1077,
+        310,
+        1480,
+        702
+      ],
+      "final_size": [
+        64,
+        64
+      ],
+      "path": "res://assets/ui/char_skill_assets/riot/riot_sabotage.png",
+      "sha256": "d983f2e47a304177d25a220bbe42e86d376e8e98c090a961022a210709a4c515"
+    }
+  ],
+  "_comment": "vol6 高价值物品池：文案唯一来源 doc/关卡说明/天国与地狱/天国与地狱剧本.md；由 tools/mapgen/riot_pool.mjs 生成，不要手改。打碎某级物品时从该级 items 随机选一条（弹窗图像 + 文案）。"
+}

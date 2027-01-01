@@ -1,0 +1,102 @@
+[
+  {
+    "tier": "A",
+    "job_id": "imycg52n75e5790",
+    "index": 0,
+    "source_file": "out/img-00.png",
+    "source_sha256": "00584e30d072bb944e36056cda279c737b1f87ac560fe2b47862cfab7675f622",
+    "background_removed": "green_border_flood",
+    "crop_bbox": [
+      105,
+      110,
+      920,
+      920
+    ],
+    "final_size": [
+      128,
+      128
+    ],
+    "path": "res://assets/ui/valuables/gift_A.png",
+    "sha256": "e497143ff1ed04988ba131067124ca48ea3c0ce56e0d8d970823c55c0186439b"
+  },
+  {
+    "tier": "B",
+    "job_id": "imycg52ne4f0374",
+    "index": 0,
+    "source_file": "out/img-00.png",
+    "source_sha256": "6286edd61dd8d91769894986d01f8acd8bf6da6bd86141e1e493d711c8a3640f",
+    "background_removed": "green_border_flood",
+    "crop_bbox": [
+      138,
+      150,
+      893,
+      878
+    ],
+    "final_size": [
+      128,
+      128
+    ],
+    "path": "res://assets/ui/valuables/gift_B.png",
+    "sha256": "34a6b295456399ee6a891f9f6db5bc0811d4913980f14e257e7bd5cd87309c69"
+  },
+  {
+    "tier": "C",
+    "job_id": "imycg52nk292519",
+    "index": 0,
+    "source_file": "out/img-00.png",
+    "source_sha256": "6e9d5bacabf866af7a7c03707e369fd8520f1df209bb1dd87d7d1edabfbb730c",
+    "background_removed": "green+white_border_flood",
+    "crop_bbox": [
+      84,
+      97,
+      942,
+      925
+    ],
+    "final_size": [
+      128,
+      128
+    ],
+    "path": "res://assets/ui/valuables/gift_C.png",
+    "sha256": "cd6be50e4462e2715b4613ab4579e6806658596a205f025a547b940f9eb7228b"
+  },
+  {
+    "tier": "D",
+    "job_id": "imycg52nq4154bf",
+    "index": 0,
+    "source_file": "out/img-00.png",
+    "source_sha256": "c0357776d28c1e46b51b8add9e7a1b7d94d8ba19e55ad6b2e3efeb8714bcc5cd",
+    "background_removed": "green+white_border_flood + main_component_crop",
+    "crop_bbox": [
+      104,
+      169,
+      912,
+      851
+    ],
+    "final_size": [
+      128,
+      128
+    ],
+    "path": "res://assets/ui/valuables/gift_D.png",
+    "sha256": "8475cfdfcc306921af773de866209d6211f2b9afc7118f8bccb30d9f09aba942"
+  },
+  {
+    "tier": "E",
+    "job_id": "imycg52nw2062e5",
+    "index": 0,
+    "source_file": "out/img-00.png",
+    "source_sha256": "711add4067b63906c921911b76d4fd1c039d3ef9d65a4900e19ba4102ad3ea31",
+    "background_removed": "green+white_border_flood",
+    "crop_bbox": [
+      138,
+      212,
+      885,
+      807
+    ],
+    "final_size": [
+      128,
+      128
+    ],
+    "path": "res://assets/ui/valuables/gift_E.png",
+    "sha256": "8d89103dc35e9cef808155b9b84bc1a08b74dae89bbef896ed2475261ca1497f"
+  }
+]

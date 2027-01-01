@@ -466,6 +466,60 @@
           "ticks": 37
         }
       }
+    },
+    "vol6": {
+      "winter_palace_plaza": {
+        "games": [
+          {
+            "digest": "ab0f3cdf4fdf8033938fe45b167744e4323543267718c34155bca6e5649cf441",
+            "flow_count": 3336,
+            "over": true,
+            "rounds": 200,
+            "seed": 20261206,
+            "steps": 1289
+          },
+          {
+            "digest": "cd23a277e4f0c0783b6b8481ed1217bc9176808599b8cd549e67719946769649",
+            "flow_count": 2308,
+            "over": true,
+            "rounds": 200,
+            "seed": 20261337,
+            "steps": 714
+          },
+          {
+            "digest": "636a384fff309915f3f8a35e8c7eb8f8f33e21fca64ba60eeff308877aee1006",
+            "flow_count": 3677,
+            "over": true,
+            "rounds": 200,
+            "seed": 20261468,
+            "steps": 1466
+          }
+        ],
+        "scenario": "res://data/maps/winter_palace_plaza.json",
+        "seeds": 3,
+        "story": {
+          "chapters": [
+            {
+              "id": "vol6_1_prelude",
+              "skip_derived": 0,
+              "skip_dropped": 22,
+              "skip_replayed": 2,
+              "steps": 25
+            },
+            {
+              "id": "vol6_2_epilogue",
+              "skip_derived": 0,
+              "skip_dropped": 31,
+              "skip_replayed": 2,
+              "steps": 33
+            }
+          ],
+          "digest": "4964ecc88738a4bb84fdce4a54deadda3d3d7dbd130dbc5df73dfdfe793473ee",
+          "log_size": 61,
+          "stuck": false,
+          "ticks": 2
+        }
+      }
     }
   }
 }

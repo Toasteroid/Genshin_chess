@@ -236,6 +236,9 @@ func play_events() -> void:
 				if hud.float_text != null:
 					hud.float_text.on_event(event.kind, 0.0, host._world_pos_of(event.unit_id),
 						_skill_display_name(event.unit_id, event.text))
+			BattleEvent.Kind.VALUABLE_DESTROYED:
+				# 第六章作乱：高价值物品被打碎 → 弹窗「你砸了什么」（表现层非阻塞队列）
+				host._on_valuable_destroyed(event)
 			BattleEvent.Kind.ROUND_START:
 				host._refresh_turn_order_bar()
 				# 新回合：给所有敌人算一次「下一手」图标（玩家先看到，再看它执行）

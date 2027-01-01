@@ -50,6 +50,16 @@
       "res://assets/ui/story/Vodyanitsa_Alignment.png",
       "res://assets/ui/story/Vodyanitsa_Alignment_2.png",
       "res://assets/ui/story/Vesna_Alyosha.png"
+    ],
+    "vol6": [
+      "res://assets/audio/burning_down.ogg",
+      "res://assets/audio/distant_heart_longing.ogg",
+      "res://assets/ui/story/Vodyanitsa_Alignment_3.png",
+      "res://assets/ui/story/Vodyanitsa_Alignment_4.png",
+      "res://assets/ui/story/settle_5.png",
+      "res://assets/ui/story/Vodyanitsa_7.png",
+      "res://assets/ui/valuables/",
+      "res://assets/ui/riot/"
     ]
   }
 }

@@ -36,12 +36,13 @@ func _test_layout_and_click() -> void:
 	var by_id: Dictionary = {}
 	for card: Node in cards:
 		by_id[str(card.get_meta("level_id"))] = card
-	_check("后续节点数自动读 Graph：vol1=1 / vol2=1 / vol3=1（vol4）/ vol4=1（vol5）/ vol5=0（终点；三张分地图已删）",
+	_check("后续节点数自动读 Graph：vol1=1 / vol2=1 / vol3=1（vol4）/ vol4=1（vol5）/ vol5=1（vol6）/ vol6=0（终点）",
 		_has_text(by_id.get("fairy_village_01"), "后续 1 个节点")
 		and _has_text(by_id.get("betegale_lake_01"), "后续 1 个节点")
 		and _has_text(by_id.get("fairy_village_trainground"), "后续 1 个节点")
 		and _has_text(by_id.get("fairy_village_trainground_2"), "后续 1 个节点")
-		and _has_text(by_id.get("winter_palace_01"), "后续 0 个节点"))
+		and _has_text(by_id.get("winter_palace_01"), "后续 1 个节点")
+		and _has_text(by_id.get("winter_palace_plaza"), "后续 0 个节点"))
 
 	# 用户 2026-12-31：epic（史诗级）= 金色序号/标题 + 「史诗级」标记（数据源 LevelContract.difficulty）
 	var epic_row: Node = by_id.get("winter_palace_01")

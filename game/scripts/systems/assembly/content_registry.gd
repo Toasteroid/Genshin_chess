@@ -37,6 +37,16 @@ static func load_map_data(path: String):
 	return MapData.from_dict(data)
 
 
+## vol6 高价值物品池（文案池 + 图片池）：唯一文件 res://data/valuables/<pool_id>.json。
+static func load_valuable_pool(pool_id: String) -> Dictionary:
+	var path: String = "res://data/valuables/%s.json" % pool_id
+	var data: Dictionary = ConfigLoader.read_json(path)
+	if data.is_empty():
+		push_error("ContentRegistry: 高价值物品池缺失/损坏 %s" % path)
+		return {}
+	return data
+
+
 static func load_skill(skill_id: String) -> Dictionary:
 	var path: String = SKILLS_DIR + skill_id + ".json"
 	var data: Dictionary = ConfigLoader.read_json(path)

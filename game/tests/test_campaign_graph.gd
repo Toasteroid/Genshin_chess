@@ -25,12 +25,15 @@ func _initialize() -> void:
 	_check("后继推导：vol2 → [fairy_village_trainground]", graph.successors_of("betegale_lake_01") == ["fairy_village_trainground"])
 	_check("后继推导：vol3 → [fairy_village_trainground_2]", graph.successors_of("fairy_village_trainground") == ["fairy_village_trainground_2"])
 	_check("后继推导：vol4 → [winter_palace_01]", graph.successors_of("fairy_village_trainground_2") == ["winter_palace_01"])
-	_check("后继推导：vol5 是终点（三张分地图已删，只留 winter_palace_01；实际 %s）" % str(graph.successors_of("winter_palace_01")),
-		graph.successors_of("winter_palace_01").is_empty())
-	_check("后续节点计数：1 / 1 / 1 / 1 / 0", graph.successor_count("fairy_village_01") == 1
+	_check("后继推导：vol5 → [winter_palace_plaza]（第六章《天国与地狱》；实际 %s）" % str(graph.successors_of("winter_palace_01")),
+		graph.successors_of("winter_palace_01") == ["winter_palace_plaza"])
+	_check("后继推导：vol6 是终点（实际 %s）" % str(graph.successors_of("winter_palace_plaza")),
+		graph.successors_of("winter_palace_plaza").is_empty())
+	_check("后续节点计数：1 / 1 / 1 / 1 / 1 / 0", graph.successor_count("fairy_village_01") == 1
 		and graph.successor_count("betegale_lake_01") == 1 and graph.successor_count("fairy_village_trainground") == 1
 		and graph.successor_count("fairy_village_trainground_2") == 1
-		and graph.successor_count("winter_palace_01") == 0)
+		and graph.successor_count("winter_palace_01") == 1
+		and graph.successor_count("winter_palace_plaza") == 0)
 
 	var broken = GraphClass.new()
 	broken.load_from_dict({"lines": [{"id": "a", "name": "A"}], "nodes": [

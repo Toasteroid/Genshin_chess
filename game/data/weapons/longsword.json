@@ -1,5 +1,5 @@
 {
-  "volume": "vol5",
+  "volume": "shared",
   "_comment": "长剑，相比普通的单手剑攻击距离更远。",
   "id": "longsword",
   "sprite": "res://assets/equipment/weaponmelee/longsword",

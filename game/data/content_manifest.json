@@ -93,6 +93,17 @@
       "unlocks_from": [
         "vol4"
       ]
+    },
+    "vol6": {
+      "title": "天国与地狱",
+      "levels": [
+        "winter_palace_plaza"
+      ],
+      "story_files": [],
+      "checklist": "doc/关卡说明/天国与地狱/手测清单.md",
+      "unlocks_from": [
+        "vol5"
+      ]
     }
   }
 }

@@ -48,8 +48,9 @@ func _test_configs() -> void:
 	for id: String in EXPECTED.keys():
 		var exp: Array = EXPECTED[id] as Array
 		var cfg: Dictionary = ConfigLoader.read_json("res://data/units/%s.json" % id)
-		_check("%s 配置可读且 id/volume 正确" % id,
-			not cfg.is_empty() and str(cfg.get("id", "")) == id and str(cfg.get("volume", "")) == "vol5")
+		var want_volume: String = "shared" if id in ["fatui_commander", "fatui_commissar"] else "vol5"
+		_check("%s 配置可读且 id/volume 正确（%s；第六章复用升 shared）" % [id, want_volume],
+			not cfg.is_empty() and str(cfg.get("id", "")) == id and str(cfg.get("volume", "")) == want_volume)
 		if cfg.is_empty():
 			continue
 		var l1: Dictionary = cfg.get("level1", {}) as Dictionary

@@ -90,6 +90,21 @@
         "fairy_village_trainground_2"
       ],
       "volume": "vol5"
+    },
+    {
+      "id": "winter_palace_plaza",
+      "line": "vodyanitsa",
+      "title": "天国与地狱",
+      "description": "攻破冬宫大门只牺牲了一个人，可怒火已经点燃了太多人。沃雅妮莎给了妖精们三天：从今日起，第三日的太阳落下，便是收兵之时。在那之前，冬宫外广场的民宅与街区，将成为兽性发泄的场所——砸碎一切高价值之物，直到钟声敲响。",
+      "level_path": "res://data/maps/winter_palace_plaza.json",
+      "pos": [
+        5,
+        0
+      ],
+      "requires": [
+        "winter_palace_01"
+      ],
+      "volume": "vol6"
     }
   ]
 }

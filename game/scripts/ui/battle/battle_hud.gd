@@ -17,6 +17,7 @@ signal character_skill_toggled(open: bool)
 ## 不做什么：不认识战斗规则、不改任何逻辑状态、不 await。
 
 const BossHealthBarsClass = preload("res://scripts/ui/battle/boss_health_bars.gd")
+const RiotClockBarClass = preload("res://scripts/ui/battle/riot_clock_bar.gd")
 const BattleStyleClass = preload("res://scripts/ui/battle/battle_style.gd")
 const BattleGlassClass = preload("res://scripts/ui/battle/battle_glass.gd")
 const UnitInspectFrameClass = preload("res://scripts/ui/battle/unit_inspect_frame.gd")
@@ -44,6 +45,8 @@ var turn_order_bar: TurnOrderBar = null
 var turn_banner: BattleTurnBanner = null
 ## BOSS 级敌人血条：固定在屏幕上方（不画在棋盘头顶）
 var boss_bars = null
+## 第六章作乱：顶部时钟计量槽（与 BOSS 血条同一位置；非作乱关隐藏）
+var riot_clock = null
 var skill_bar: SkillBar = null
 var skill_panel: Control = null
 ## 左下角角色技能面板（角色技能不再放底部技能栏）
@@ -89,6 +92,8 @@ func setup(p_host: Node, p_session: BattleSession, p_scenario: BattleScenario,
 	# build_all 在 setup 之前调用（首次 scenario=null），第二次注入真实 scenario 后重绑 BOSS 顶栏。
 	if boss_bars != null:
 		boss_bars.setup(p_scenario)
+	if riot_clock != null:
+		riot_clock.setup(p_session)
 
 
 ## 建全部 HUD 部件。两个回调由场景提供（技能按钮 / 悔棋按钮的点击）。
@@ -199,6 +204,21 @@ func _build_boss_bars() -> void:
 	boss_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_root.add_child(boss_bars)
 	boss_bars.setup(scenario)
+	# 第六章作乱：同一位置放时钟计量槽（仅作乱关可见；session 就绪后由 setup 重绑）
+	riot_clock = RiotClockBarClass.new()
+	riot_clock.name = "RiotClockBar"
+	riot_clock.anchor_left = 0.5
+	riot_clock.anchor_right = 0.5
+	riot_clock.anchor_top = 0.0
+	riot_clock.anchor_bottom = 0.0
+	riot_clock.offset_left = -RiotClockBarClass.BAR_WIDTH * 0.5
+	riot_clock.offset_right = RiotClockBarClass.BAR_WIDTH * 0.5
+	riot_clock.offset_top = 10.0
+	riot_clock.offset_bottom = 10.0 + 240.0
+	riot_clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	riot_clock.visible = false
+	hud_root.add_child(riot_clock)
+	riot_clock.setup(null)
 
 
 ## 回合/阶段横幅：全屏一层 Control（不吃鼠标），居中偏上画一条带子。

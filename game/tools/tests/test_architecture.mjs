@@ -135,6 +135,8 @@ const LINE_WAIVERS = [
   'scripts/core/battle_session.gd',            // 805 行（2026-12-31 +25）：行动轴白名单 is_on_turn_axis / prune 日志；待拆
   'scripts/ui/level_select_page.gd',           // 807 行：选关页
   'scripts/ui/party_select_page.gd',           // 973 行：选人页
+  'scripts/core/battle_scenario.gd',           // 805 行（2027-01-01 第六章作乱：tier/score 透传）：装配器，待拆
+  'scripts/ui/battle/battle_hud.gd',           // 819 行（2027-01-01 第六章作乱：顶部时钟槽挂载）：HUD 拆分待做
 ];
 const overRedLine = [];
 for (const file of walk(path.join(gameDir, 'scripts'), '.gd')) {
@@ -720,10 +722,13 @@ check('ARCH AI 自检：合成旧面字段必被抓到（' + synthOldHits.length
 //     只剩 shared 分支；于是 -Scope content 0 步即 exit 0 PASS（假绿，同 §16 A6/A7）。
 //     用 DryRun 真实执行脚本（不启动 Godot）核对每个档位的计划步骤，缺任一必跑步骤即红。
 function dryRunVolumeGate(scope, vol) {
-  const args = ['-NoProfile', '-File', path.join(gameDir, 'tools', 'check_volumes.ps1'), '-Scope', scope, '-DryRun'];
-  if (vol) args.push('-Vol', vol);
+  // 用 -Command 包一层强制 UTF-8 输出：Windows PowerShell 5.1 管道默认按 OEM/ANSI 编码输出，
+  // Node 以 utf8 读取会把中文步骤名变乱码，导致 DryRun 探针在全量环境中假红（12 项缺失）。
+  const ps1 = path.join(gameDir, 'tools', 'check_volumes.ps1').replace(/'/g, "''");
+  const tail = vol ? ` -Vol ${vol}` : '';
+  const script = `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; & '${ps1}' -Scope ${scope} -DryRun${tail}`;
   try {
-    const out = execFileSync('powershell', args, { cwd: repoDir, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = execFileSync('powershell', ['-NoProfile', '-Command', script], { cwd: repoDir, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'] });
     return { ok: true, out: String(out) };
   } catch (error) {
     return { ok: false, out: String((error.stdout || '') + (error.stderr || '')) };

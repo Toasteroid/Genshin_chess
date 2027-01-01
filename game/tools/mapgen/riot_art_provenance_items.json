@@ -1,0 +1,888 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "A_piano",
+      "tier": "A",
+      "sheet_job_id": "imycgbn6hfcec1e",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+      "sheet_bbox": [
+        32,
+        368,
+        604,
+        1000
+      ],
+      "used_bbox": [
+        55,
+        392,
+        610,
+        976
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/A_piano.png",
+      "sha256": "6dafe5bfc38a835e8b3d5c6f05f8c6eb64da9bb79422d9340cf99508c6fdbae4"
+    },
+    {
+      "id": "A_cello",
+      "tier": "A",
+      "sheet_job_id": "imycgbn6hfcec1e",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+      "sheet_bbox": [
+        576,
+        352,
+        972,
+        1036
+      ],
+      "used_bbox": [
+        570,
+        375,
+        946,
+        1014
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/A_cello.png",
+      "sha256": "35316d8b0377f08f6e625927a01655093e6de72a0aeb831faceff8040c0006f9"
+    },
+    {
+      "id": "A_curio_cabinet",
+      "tier": "A",
+      "sheet_job_id": "imycgbn6hfcec1e",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+      "sheet_bbox": [
+        1064,
+        312,
+        1488,
+        1084
+      ],
+      "used_bbox": [
+        1088,
+        336,
+        1463,
+        1058
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/A_curio_cabinet.png",
+      "sha256": "21164697de76a2c31a8ded3aa04451299086308fc31ebe3499fbd80b2ff04a95"
+    },
+    {
+      "id": "A_record_player",
+      "tier": "A",
+      "sheet_job_id": "imycgbn6hfcec1e",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+      "sheet_bbox": [
+        1500,
+        416,
+        2024,
+        1004
+      ],
+      "used_bbox": [
+        1523,
+        442,
+        1999,
+        980
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/A_record_player.png",
+      "sha256": "d4ffb6d46712a647398f334f0d2dc775a32a75b26ebf3a838ec9d345dbec112c"
+    },
+    {
+      "id": "A_matryoshka",
+      "tier": "A",
+      "sheet_job_id": "imycgbn6hfcec1e",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+      "sheet_bbox": [
+        28,
+        1124,
+        552,
+        1620
+      ],
+      "used_bbox": [
+        52,
+        1148,
+        527,
+        1594
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/A_matryoshka.png",
+      "sha256": "5616c17d78c063b8d7ce38f7ad71289bad48d2eb706d8387a71e7a8b15ebdd28"
+    },
+    {
+      "id": "A_birch_juice",
+      "tier": "A",
+      "sheet_job_id": "imycgbn6hfcec1e",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+      "sheet_bbox": [
+        552,
+        1108,
+        1024,
+        1664
+      ],
+      "used_bbox": [
+        576,
+        1132,
+        1001,
+        1641
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/A_birch_juice.png",
+      "sha256": "f8924ba6e32e25dce896b8b9e9c6ac2f37b0a02da5a053f2ce608895b759f717"
+    },
+    {
+      "id": "A_mora_crate",
+      "tier": "A",
+      "sheet_job_id": "imycgbn6hfcec1e",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "cedc1ce30369dc77fb34a7cbcfadf9ed56146e7fc81f57e0dcd973b831c557b7",
+      "sheet_bbox": [
+        1028,
+        1160,
+        1552,
+        1644
+      ],
+      "used_bbox": [
+        1051,
+        1186,
+        1526,
+        1619
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/A_mora_crate.png",
+      "sha256": "f9ebc0e6df540b02244bb75efa6438981c5c3037224092d839e9a8a69b736b5a"
+    },
+    {
+      "id": "B_floor_clock",
+      "tier": "B",
+      "sheet_job_id": "imycgbn6sf4f7ba",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+      "sheet_bbox": [
+        80,
+        36,
+        488,
+        1052
+      ],
+      "used_bbox": [
+        104,
+        61,
+        462,
+        1029
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/B_floor_clock.png",
+      "sha256": "28f73ca40d339adcf9424c2824fc6c673b31d77f67d0f684782bdea46544d490"
+    },
+    {
+      "id": "B_silk_tapestry",
+      "tier": "B",
+      "sheet_job_id": "imycgbn6sf4f7ba",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+      "sheet_bbox": [
+        524,
+        176,
+        1396,
+        836
+      ],
+      "used_bbox": [
+        550,
+        199,
+        1370,
+        813
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/B_silk_tapestry.png",
+      "sha256": "a946f7675d9eb85f705c6a8931815aa0dcbda5f97166e5019f6faf764f5697d2"
+    },
+    {
+      "id": "B_glass_cabinet",
+      "tier": "B",
+      "sheet_job_id": "imycgbn6sf4f7ba",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+      "sheet_bbox": [
+        1420,
+        56,
+        1996,
+        1032
+      ],
+      "used_bbox": [
+        1444,
+        81,
+        1971,
+        1009
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/B_glass_cabinet.png",
+      "sha256": "eb74f341df1b2b08203035adf59b29f19447152b4247467230002a7db87d8306"
+    },
+    {
+      "id": "B_carved_bed",
+      "tier": "B",
+      "sheet_job_id": "imycgbn6sf4f7ba",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+      "sheet_bbox": [
+        28,
+        1180,
+        1040,
+        1980
+      ],
+      "used_bbox": [
+        53,
+        1174,
+        1046,
+        1955
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/B_carved_bed.png",
+      "sha256": "d6faac157707b4d9d274be9ff1e596421fc9a26d055cde491e8e991792ecd961"
+    },
+    {
+      "id": "B_silver_tea_set",
+      "tier": "B",
+      "sheet_job_id": "imycgbn6sf4f7ba",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+      "sheet_bbox": [
+        584,
+        900,
+        1448,
+        1448
+      ],
+      "used_bbox": [
+        608,
+        894,
+        1454,
+        1422
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/B_silver_tea_set.png",
+      "sha256": "3a9386e412287bcae4ac70f1734ff536c1bf806d5fe989c2672957fbf6fd09d1"
+    },
+    {
+      "id": "B_crystal_chandelier",
+      "tier": "B",
+      "sheet_job_id": "imycgbn6sf4f7ba",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d0115d4d1e0b7961e0bebe0f567c7cff3c9c091bc097013c2181e443446478fa",
+      "sheet_bbox": [
+        1292,
+        1028,
+        1992,
+        1996
+      ],
+      "used_bbox": [
+        1286,
+        1022,
+        1968,
+        1970
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/B_crystal_chandelier.png",
+      "sha256": "5318ef949d77e93d117e7dd98be63d9b600b9093dd4fc8201d720cd2a14430c8"
+    },
+    {
+      "id": "C_bookshelf",
+      "tier": "C",
+      "sheet_job_id": "imycgbn7200f9c8",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+      "sheet_bbox": [
+        40,
+        48,
+        644,
+        1020
+      ],
+      "used_bbox": [
+        64,
+        73,
+        621,
+        997
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/C_bookshelf.png",
+      "sha256": "eb0c2c3c8df3cb3d78749fecd90a8e4534cbaef3394129bc0feb3fdfd24086f8"
+    },
+    {
+      "id": "C_dressing_table",
+      "tier": "C",
+      "sheet_job_id": "imycgbn7200f9c8",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+      "sheet_bbox": [
+        708,
+        52,
+        1324,
+        1016
+      ],
+      "used_bbox": [
+        733,
+        76,
+        1299,
+        993
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/C_dressing_table.png",
+      "sha256": "f8b358fcd376ec0c228b4a3ccf6ff1978f71f91123dd1eda8351a11f1ee6c9f8"
+    },
+    {
+      "id": "C_sewing_machine",
+      "tier": "C",
+      "sheet_job_id": "imycgbn7200f9c8",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+      "sheet_bbox": [
+        1368,
+        264,
+        2020,
+        836
+      ],
+      "used_bbox": [
+        1392,
+        290,
+        1997,
+        812
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/C_sewing_machine.png",
+      "sha256": "e99e1e3a5138ea3cb8710bb23db6cce4d436a3d61a28277991e0866ae7b3505c"
+    },
+    {
+      "id": "C_oil_painting",
+      "tier": "C",
+      "sheet_job_id": "imycgbn7200f9c8",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+      "sheet_bbox": [
+        32,
+        1100,
+        656,
+        1964
+      ],
+      "used_bbox": [
+        58,
+        1125,
+        631,
+        1941
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/C_oil_painting.png",
+      "sha256": "3cbb6dfe4ea62b14a5aa1725165241086c93c82c233e5566322a5d9c7ea7f3e8"
+    },
+    {
+      "id": "C_ceramic_set",
+      "tier": "C",
+      "sheet_job_id": "imycgbn7200f9c8",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+      "sheet_bbox": [
+        688,
+        1052,
+        1356,
+        2000
+      ],
+      "used_bbox": [
+        714,
+        1075,
+        1331,
+        1975
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/C_ceramic_set.png",
+      "sha256": "13582621698d0a90cc030c45a673c94e284a71201d548251f75be391a9e3b699"
+    },
+    {
+      "id": "C_brass_gramophone",
+      "tier": "C",
+      "sheet_job_id": "imycgbn7200f9c8",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "90fb6e42351b17424f5e71c8ae0b7e2f6186b1634827b46697ceb3483e4b2bef",
+      "sheet_bbox": [
+        1388,
+        1080,
+        2020,
+        1992
+      ],
+      "used_bbox": [
+        1411,
+        1106,
+        1995,
+        1968
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/C_brass_gramophone.png",
+      "sha256": "a92e3bdbce123edc290e3b91212d89df4b9fd5ede6d1572d0def6fee83821340"
+    },
+    {
+      "id": "D_round_table",
+      "tier": "D",
+      "sheet_job_id": "imycgbn7d6d632c",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+      "sheet_bbox": [
+        48,
+        252,
+        676,
+        964
+      ],
+      "used_bbox": [
+        71,
+        277,
+        650,
+        941
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/D_round_table.png",
+      "sha256": "652a2633a3185e20979ed24ab0bfbf8f6f9e306a4963c2b8d5b7fa02ce5ee5fb"
+    },
+    {
+      "id": "D_photo_frame",
+      "tier": "D",
+      "sheet_job_id": "imycgbn7d6d632c",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+      "sheet_bbox": [
+        736,
+        216,
+        1288,
+        912
+      ],
+      "used_bbox": [
+        762,
+        239,
+        1262,
+        886
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/D_photo_frame.png",
+      "sha256": "7ad7a7b836e3605887fc50ed0a44346c9a934e0e3e0680fde61212b3fba7cf80"
+    },
+    {
+      "id": "D_liquor_crate",
+      "tier": "D",
+      "sheet_job_id": "imycgbn7d6d632c",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+      "sheet_bbox": [
+        1328,
+        256,
+        2024,
+        940
+      ],
+      "used_bbox": [
+        1353,
+        281,
+        2001,
+        914
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/D_liquor_crate.png",
+      "sha256": "35a367b03ffa676f2940c11d03228b013336fdbb66fadd23030e02cdf9257256"
+    },
+    {
+      "id": "D_typewriter",
+      "tier": "D",
+      "sheet_job_id": "imycgbn7d6d632c",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+      "sheet_bbox": [
+        20,
+        1196,
+        680,
+        1804
+      ],
+      "used_bbox": [
+        44,
+        1219,
+        655,
+        1781
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/D_typewriter.png",
+      "sha256": "2571a373623a65c9536b7c41f0485a29f6bd95bd9c3fb961b0c013240f244b94"
+    },
+    {
+      "id": "D_flowerpot",
+      "tier": "D",
+      "sheet_job_id": "imycgbn7d6d632c",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+      "sheet_bbox": [
+        692,
+        1128,
+        1332,
+        1844
+      ],
+      "used_bbox": [
+        715,
+        1153,
+        1313,
+        1820
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/D_flowerpot.png",
+      "sha256": "6f69fd495b083c738fd4f018323616e199af42bf83de6f41bc9a9d3f9b6ccd71"
+    },
+    {
+      "id": "D_wooden_chest",
+      "tier": "D",
+      "sheet_job_id": "imycgbn7d6d632c",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "40417738ba4aabd13f206d55c4ee95b24787cdbe3157319ab613bb848063cfe6",
+      "sheet_bbox": [
+        1336,
+        1224,
+        2020,
+        1796
+      ],
+      "used_bbox": [
+        1360,
+        1249,
+        1994,
+        1771
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/D_wooden_chest.png",
+      "sha256": "ba934903c28cc35a3e61ab0e6b920c8c4ca9c9fa12a543821bf1c5a60c6e1e66"
+    },
+    {
+      "id": "E_earthen_jar",
+      "tier": "E",
+      "sheet_job_id": "imycgbn7m5202f6",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+      "sheet_bbox": [
+        104,
+        224,
+        616,
+        904
+      ],
+      "used_bbox": [
+        128,
+        249,
+        591,
+        879
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/E_earthen_jar.png",
+      "sha256": "0e8e3270f084b965c0a51087b476df418e4d002ade0cb332e68d9fd88d315b66"
+    },
+    {
+      "id": "E_wooden_stool",
+      "tier": "E",
+      "sheet_job_id": "imycgbn7m5202f6",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+      "sheet_bbox": [
+        732,
+        236,
+        1316,
+        948
+      ],
+      "used_bbox": [
+        757,
+        259,
+        1293,
+        922
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/E_wooden_stool.png",
+      "sha256": "4151e9db10dd16653bcefb8b1d01341a678348c2e2294fd9c03196f0c4f5f4e5"
+    },
+    {
+      "id": "E_copper_candlestick",
+      "tier": "E",
+      "sheet_job_id": "imycgbn7m5202f6",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+      "sheet_bbox": [
+        1484,
+        84,
+        1872,
+        968
+      ],
+      "used_bbox": [
+        1507,
+        107,
+        1846,
+        945
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/E_copper_candlestick.png",
+      "sha256": "b13ef87752fb658a43aea095d3f48e0e522a2970eb2e2f89c6c6b930fed64b2a"
+    },
+    {
+      "id": "E_rye_basket",
+      "tier": "E",
+      "sheet_job_id": "imycgbn7m5202f6",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+      "sheet_bbox": [
+        24,
+        1196,
+        712,
+        1824
+      ],
+      "used_bbox": [
+        50,
+        1221,
+        688,
+        1798
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/E_rye_basket.png",
+      "sha256": "d08eb9dbb5681ed0f717edba5fa4f16cd747e294389570768c35975089a63e04"
+    },
+    {
+      "id": "E_wall_clock",
+      "tier": "E",
+      "sheet_job_id": "imycgbn7m5202f6",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+      "sheet_bbox": [
+        768,
+        1064,
+        1280,
+        1880
+      ],
+      "used_bbox": [
+        791,
+        1090,
+        1256,
+        1856
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/E_wall_clock.png",
+      "sha256": "643b244494c688ed0f80d0e77754f521cb3494816ebbde7a387511c76648da86"
+    },
+    {
+      "id": "E_drawer",
+      "tier": "E",
+      "sheet_job_id": "imycgbn7m5202f6",
+      "sheet_index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "a19b731ced49e385ad76618ae0c9827d7af8cb8a8a56afc8271269af97c5157b",
+      "sheet_bbox": [
+        1336,
+        1152,
+        2012,
+        1892
+      ],
+      "used_bbox": [
+        1360,
+        1177,
+        1988,
+        1866
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "image": "res://assets/ui/valuables/items/E_drawer.png",
+      "sha256": "0e9255e674202f3fc920373e504f512f58ac4688b4937e1ddc2c28cdf5822760"
+    }
+  ],
+  "skill_icons": [
+    {
+      "id": "riot_wild_strike",
+      "job_id": "imycgbn7ua5c899",
+      "index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d301f9efc8fd9830ced871a008c3cf42a17ad88b502fd8f4290a4cffa213f930",
+      "sheet_bbox": [
+        52,
+        292,
+        464,
+        728
+      ],
+      "used_bbox": [
+        69,
+        309,
+        448,
+        713
+      ],
+      "final_size": [
+        64,
+        64
+      ],
+      "path": "res://assets/ui/char_skill_assets/riot/riot_wild_strike.png",
+      "sha256": "45354046806a044bfdc58bf9ba4f3899da992ef9456ae652983905557df31e65"
+    },
+    {
+      "id": "riot_sweep",
+      "job_id": "imycgbn7ua5c899",
+      "index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d301f9efc8fd9830ced871a008c3cf42a17ad88b502fd8f4290a4cffa213f930",
+      "sheet_bbox": [
+        540,
+        300,
+        1000,
+        720
+      ],
+      "used_bbox": [
+        556,
+        318,
+        982,
+        705
+      ],
+      "final_size": [
+        64,
+        64
+      ],
+      "path": "res://assets/ui/char_skill_assets/riot/riot_sweep.png",
+      "sha256": "56230784ea916a759e95b2e02d3fd9789d8e72db19756c45e5dbc8284dc613d4"
+    },
+    {
+      "id": "riot_sabotage",
+      "job_id": "imycgbn7ua5c899",
+      "index": 0,
+      "source_file": "out/img-00.png",
+      "source_sha256": "d301f9efc8fd9830ced871a008c3cf42a17ad88b502fd8f4290a4cffa213f930",
+      "sheet_bbox": [
+        1060,
+        296,
+        1496,
+        720
+      ],
+      "used_bbox": [
+        1077,
+        310,
+        1480,
+        702
+      ],
+      "final_size": [
+        64,
+        64
+      ],
+      "path": "res://assets/ui/char_skill_assets/riot/riot_sabotage.png",
+      "sha256": "d983f2e47a304177d25a220bbe42e86d376e8e98c090a961022a210709a4c515"
+    }
+  ]
+}

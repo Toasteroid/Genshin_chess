@@ -1,0 +1,15 @@
+{
+  "volume": "vol6",
+  "id": "riot_wild_strike",
+  "name": "狂野打击",
+  "kind": "active",
+  "cd": 0,
+  "ap": 1,
+  "end_turn": true,
+  "targets": "single",
+  "range": 1,
+  "icon": "res://assets/ui/char_skill_assets/riot/riot_wild_strike.png",
+  "description": "对身旁周围 8 格内的 1 个高价值物品无视 HP 立刻摧毁，并立刻结束回合。",
+  "effect": "target_destroy",
+  "schema_version": 1
+}

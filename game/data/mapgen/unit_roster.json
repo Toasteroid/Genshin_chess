@@ -2925,7 +2925,7 @@
       "file": "data/units/fatui_houndtrainer.json"
     },
     {
-      "volume": "vol5",
+      "volume": "shared",
       "_comment": "vol5 愚人众政委（doc/关卡说明/复仇者们/新增敌人单位（小型）.md）。技能/被动随对应公用机制落地后补齐（当前 skills 为空 = 只有属性/武器/反应）；头像 avatar_pic/avatar_circle 待头像管线生成。",
       "id": "fatui_commissar",
       "codex": {
@@ -3015,7 +3015,7 @@
       "file": "data/units/fatui_commissar.json"
     },
     {
-      "volume": "vol5",
+      "volume": "shared",
       "_comment": "vol5 愚人众指挥官（doc/关卡说明/复仇者们/新增敌人单位（小型）.md）。技能/被动随对应公用机制落地后补齐（当前 skills 为空 = 只有属性/武器/反应）；头像 avatar_pic/avatar_circle 待头像管线生成。",
       "id": "fatui_commander",
       "codex": {

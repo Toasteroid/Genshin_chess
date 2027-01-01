@@ -1,5 +1,5 @@
 {
-  "volume": "vol5",
+  "volume": "shared",
   "_comment": "重型冲锋枪，具有连发能力，相比连发步枪增强了火力，但牺牲了一定的稳定性。",
   "id": "heavysmg",
   "sprite": "res://assets/equipment/weaponranged/heavysmg",

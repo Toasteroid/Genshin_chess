@@ -113,25 +113,30 @@ func build_ui() -> void:
 
 ## 显示成绩：rescued 名 / 档位文字 / 「继续」是否给（未达 required 只给重玩）。
 func show_result(rescued: int, objectives: Dictionary) -> void:
+	var passed: bool = MissionObjectives.passed(objectives, rescued)
+	var tier: Dictionary = MissionObjectives.tier_of(objectives, rescued)
+	show_custom_result(
+		"营救成功" if passed else "营救结束",
+		"救出 %d 名幸存者（通关需 %d 名）" % [rescued, MissionObjectives.required_of(objectives)],
+		("评价：%s" % str(tier.get("label", ""))) if not tier.is_empty() else "评价：—",
+		passed, passed)
+
+
+## 通用结算页文字（同一份结算 UI 供营救/作乱等类型复用；title/score/tier 由调用方按 clear 规则组好）
+func show_custom_result(title: String, score_text: String, tier_text: String, passed: bool, continue_visible: bool) -> void:
 	if layer == null:
 		build_ui()
 	if layer == null:
 		return
-	_passed = MissionObjectives.passed(objectives, rescued)
-	var tier: Dictionary = MissionObjectives.tier_of(objectives, rescued)
-	var title: String = "营救结束"
-	if _passed:
-		title = "营救成功"
+	_passed = passed
 	if title_label != null:
 		title_label.text = title
 	if score_label != null:
-		score_label.text = "救出 %d 名幸存者（通关需 %d 名）" % [
-			rescued, MissionObjectives.required_of(objectives)]
+		score_label.text = score_text
 	if tier_label != null:
-		tier_label.text = ("评价：%s" % str(tier.get("label", ""))) if not tier.is_empty() else "评价：—"
+		tier_label.text = tier_text
 	if continue_button != null:
-		# 未达 required：只给重玩（用户口径：救出 <3 只算未通关）
-		continue_button.visible = _passed
+		continue_button.visible = continue_visible
 	if layer != null:
 		layer.visible = true
 	shown = true

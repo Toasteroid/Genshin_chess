@@ -20,6 +20,7 @@ static func validate_all() -> Array[String]:
 	_validate_ai_tactics(errors)
 	_validate_hediffs(errors)
 	_validate_target_profiles(errors)
+	_validate_valuables(errors)
 	_validate_volumes(errors)
 	return errors
 
@@ -65,6 +66,61 @@ static func _validate_skills(errors: Array[String]) -> void:
 
 static func _validate_hediffs(errors: Array[String]) -> void:
 	_validate_schema_dir("res://data/hediffs", errors, true)
+
+
+## vol6 高价值物品池：schema / id / tiers / items（id 唯一、tier 合法、name/text/image 齐全、图片路径在 vol6 素材目录）
+static func _validate_valuables(errors: Array[String]) -> void:
+	var dir: DirAccess = DirAccess.open("res://data/valuables")
+	if dir == null:
+		return   # 该内容族可选：目录尚未建立不算错
+	dir.list_dir_begin()
+	var name: String = dir.get_next()
+	while not name.is_empty():
+		if name.ends_with(".json") and not name.begins_with("_"):
+			_validate_valuable_file("res://data/valuables/" + name, errors)
+		name = dir.get_next()
+	dir.list_dir_end()
+
+
+static func _validate_valuable_file(path: String, errors: Array[String]) -> void:
+	var data: Dictionary = ConfigLoader.read_json(path)
+	if data.is_empty():
+		errors.append("高价值物品池无法解析：" + path)
+		return
+	if int(data.get("schema_version", 0)) < 1:
+		errors.append("高价值物品池缺 schema_version：" + path)
+	if str(data.get("id", "")) != path.get_file().get_basename():
+		errors.append("高价值物品池 id 与文件名不一致：" + path)
+	var tiers: Dictionary = data.get("tiers", {}) as Dictionary
+	if tiers.is_empty():
+		errors.append("高价值物品池缺 tiers：" + path)
+	var items: Array = data.get("items", []) as Array
+	if items.is_empty():
+		errors.append("高价值物品池缺 items：" + path)
+	var seen: Dictionary = {}
+	var count_by_tier: Dictionary = {}
+	for index: int in items.size():
+		var raw: Variant = items[index]
+		if not (raw is Dictionary):
+			errors.append("高价值物品池 items[%d] 不是对象：%s" % [index, path])
+			continue
+		var item: Dictionary = raw as Dictionary
+		var item_id: String = str(item.get("id", ""))
+		var tier: String = str(item.get("tier", ""))
+		if item_id.is_empty() or seen.has(item_id):
+			errors.append("高价值物品池物品 id 空或重复：%s（%s）" % [item_id, path])
+		seen[item_id] = true
+		if not tiers.has(tier):
+			errors.append("高价值物品池物品 %s 的 tier 非法：%s" % [item_id, tier])
+		if str(item.get("name", "")).is_empty() or str(item.get("text", "")).is_empty():
+			errors.append("高价值物品池物品 %s 缺 name/text：%s" % [item_id, path])
+		var image: String = str(item.get("image", ""))
+		if not image.begins_with("res://") or not image.contains("/valuables/items/") or not image.ends_with(".png"):
+			errors.append("高价值物品池物品 %s 的图片路径非法：%s" % [item_id, image])
+		count_by_tier[tier] = int(count_by_tier.get(tier, 0)) + 1
+	for tier_key: String in tiers.keys():
+		if int(count_by_tier.get(tier_key, 0)) <= 0:
+			errors.append("高价值物品池 %s 级没有任何物品：%s" % [tier_key, path])
 
 
 static func _validate_target_profiles(errors: Array[String]) -> void:

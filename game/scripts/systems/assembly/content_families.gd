@@ -21,6 +21,8 @@ const FAMILIES: Dictionary = {
 	"reactions": {"dir": "res://data/reactions", "owned": true},
 	"maps": {"dir": "res://data/maps", "owned": true},
 	"story": {"dir": "res://data/story", "owned": true},
+	# vol6 作乱：高价值物品文案池/图片池（每级 items 按 tier 分组；每文件必须显式 volume）
+	"valuables": {"dir": "res://data/valuables", "owned": true},
 	# —— 全局共享数据族（没有 volume 字段） ——
 	"ui": {"dir": "res://data/ui", "owned": false},
 	"fx": {"dir": "res://data/fx", "owned": false},

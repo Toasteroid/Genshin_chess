@@ -2607,3 +2607,14 @@
 - **动作**：`TargetDestroyAction` / `TargetAreaDamageAction` / `CoverBreakAction`（复用 GridState.break_cover + MapView.erase_cover_at + ValuableDestroyedEvents + BattleEvent.VALUABLE_DESTROYED）。
 - **UI 接线**：SelectionState allow_prop、ClickRouter、BattleBoardPresenter 候选、BattleIntents 注册表、BattleSkillCaster 三个 effect 分派（无目标 HUD+Reject）。
 - **测试**：test_target_state 24/0、test_level_clear_rule 58/0、test_riot_actions 28/0、test_riot_targeting 7/0 + 相关套件全绿。
+
+
+## 2027-01-01 第六章《天国与地狱》第一批内容落地（地图/物品池/美术/技能/时钟槽/结算/真实点击）
+
+- **地图**：`tools/mapgen/riot_plaza.mjs` → `data/maps/winter_palace_plaza.json`（75×60，26 民宅/14 大宅/26 门/54 家具/65 物品/10 敌人；A7/B9/C12/D15/E22，总值 321；分层 A→E 深度递减、E 全在门外成簇；家具朝向对齐 HD footprint）。
+- **剧本/数据**：`riot_story.mjs` 解析剧本 md → 2 章（序章 25 步/余烬 33 步）；新内容族 `valuables` + `riot_pool.json`（31 条文案/图池）；3 个作乱技能 JSON；7 民兵 `restrictions.skills.only`；vol6 登记 manifest/campaign/assets/手测清单。
+- **共享提升**：fatui_commander/commissar + 6 技能 + heavysmg/longsword → shared；7 卷指纹重签；digest 增 vol6（3 seeds over=true）。
+- **美术（人工验收）**：计量槽 V2 job `imycfyau3be11e9`（红/铁锈/金，无蝴蝶无刻度，本地抠像+蒙版）；礼盒 A–E 5 jobs；物品 5 张合集切 31 张 512×512；技能图标合集切 3 张 64×64；provenance 全部入 `riot_pool.json`。
+- **UI**：`RiotClockBar`（槽下 X/12 + 分数/150，填充 1/12 步进，唯一倒计时源）；`RiotValuablePopup`（图文弹窗队列）；`BattleResultLayer.show_custom_result` + `_present_riot_result`（作乱结算/继续 flag）；MapView 擦除接线与真实技能点击/结算/余烬章通关。
+- **测试**：test_vol6_map 46/0、test_vol6_clock_ui 17/0、test_vol6_assets 9/0、test_vol6_click_flow 41/0、test_ui_asset_catalog 49/0、test_campaign_graph 21/0、test_level_select_page 18/0、test_vol5_unit_roster 45/0；ARCH 26/0；**全量 368 套件 / 12,511 断言 / 0 失败 / WALL 108.1s（ARCH/FRESH PASS，SMOKE=0）**；全卷 digest 并行 **PASS（18 jobs / 0 failed / 59.5s）**。
+- **共享层杂项**：`content_validator.gd` 不再持有 `res://assets/ui/` 字面量（改结构校验，避免 core/systems 反向持有 UI 资源路径）；`test_architecture.mjs` DryRun 探针强制 PowerShell UTF-8 输出（修 Windows PowerShell 5.1 管道中文乱码导致的假红）；`unit_roster.json` / `map_editor.html` 按生成器重算同步（新单位/新地图/共享提升）；`battle_scenario.gd`(805) / `battle_hud.gd`(819) 超 800 行按技术债台账登记豁免。

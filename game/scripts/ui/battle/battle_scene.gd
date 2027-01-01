@@ -95,6 +95,8 @@ var _video_cover: StoryVideoPlayer = null
 const VIDEO_END_COVER_SECONDS: float = 2.0
 ## 靶子被打掉后的表现响应者（擦贴图/清家具标记）
 var target_presenter: TargetPresenter = null
+## 第六章作乱：打碎高价值物品的「你砸了什么」弹窗（表现层，非阻塞队列）
+var riot_popup: RiotValuablePopup = null
 ## 技能特效层（Spine / 帧回退）
 var effect_layer: SkillEffectLayer = null
 ## 冬之凯风：每回合最多判定一次
@@ -610,6 +612,11 @@ func _ready() -> void:
 		scenario.targets.added.connect(target_presenter.on_spawned)
 	# 训练靶子按剧本逐章生成：初始只显示当前 TargetState 里的靶子，其余道具贴图先隐藏。
 	_sync_target_visuals()
+	# 第六章作乱：高价值物品弹窗（文案池+图片池；固定 seed 仅用于表现层随机，不影响战斗 RNG）
+	riot_popup = RiotValuablePopup.new()
+	riot_popup.setup(self, int(level_meta.get("seed", 20270101)))
+	if not riot_popup.errors.is_empty():
+		push_error("BattleScene: 高价值物品弹窗初始化有错误：%s" % str(riot_popup.errors))
 	# ②.5 波次：关卡 JSON 的 waves → WaveDirector（纯状态机）→ WaveSpawner（装配/找格/登记）
 	#   这里只放 trigger=start 的波；trigger=flow_start 要等第一个我方回合（见 _notify_flow_started）
 	var level_data: Dictionary = level_meta
@@ -1153,11 +1160,50 @@ func _refresh_rescue_progress() -> void:
 ##   其它类型（annihilation 等）→ 返回 false，由调用方弹胜负横幅。
 ## 2026-12-13 真机报障：营救满 9 人后只剩「胜利」横幅、点不动也进不了后续剧情。
 func _present_clear_result() -> bool:
+	if _clear_rule != null and _clear_rule.type == LevelClearRule.RIOT:
+		return _present_riot_result()
 	if _clear_rule == null or _clear_rule.type != LevelClearRule.RESCUE:
 		return false
 	if objectives.is_empty() or session == null:
 		return false
 	_evaluate_rescue_result()
+	return true
+
+
+## 高价值物品被摧毁（表现层响应 BattleEvent.VALUABLE_DESTROYED）：按品级弹「你砸了什么」。
+func _on_valuable_destroyed(event: BattleEvent) -> void:
+	if event == null or event.text.is_empty():
+		return
+	if riot_popup != null:
+		riot_popup.queue_for_tier(event.text)
+	if hud != null and hud.riot_clock != null:
+		hud.riot_clock.refresh()
+	_set_hud("砸毁 %s 级高价值物品：+%d 分" % [event.text, int(event.amount)])
+
+
+## 作乱结算（第六章）：分数 >= target_score 判胜；回合耗尽强制结算，不足判负。
+## 与营救共用同一份 BattleResultLayer；胜利给「继续」（置 battle_result_continue 让战后剧本继续），失败只给重玩。
+func _present_riot_result() -> bool:
+	if _result_shown or session == null:
+		return true
+	if not session.is_over():
+		return false
+	_result_shown = true
+	var score: int = session.score()
+	var target: int = _clear_rule.target_score
+	var passed: bool = score >= target
+	var used_rounds: int = mini(session.round_number(), _clear_rule.rounds)
+	if result_layer == null:
+		_ensure_result_layer()
+	if result_layer != null:
+		result_layer.show_custom_result(
+			"作乱成功" if passed else "作乱结束",
+			"砸毁价值 %d / %d 分" % [score, target],
+			"用时 %d / %d 回合" % [used_rounds, _clear_rule.rounds],
+			passed, passed)
+	var msg: String = "作乱结束：%d / %d 分" % [score, target]
+	_set_hud(msg)
+	print("[作乱] 结算：%s（score=%d target=%d rounds=%d）" % [msg, score, target, used_rounds])
 	return true
 
 

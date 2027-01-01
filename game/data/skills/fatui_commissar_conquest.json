@@ -1,5 +1,5 @@
 {
-  "volume": "vol5",
+  "volume": "shared",
   "_comment": "vol5 愚人众政委【征服】（新增敌人单位（小型）.md 第 69 行 + 模块清单 §3.9）：自身 SPEED +8 持续 3 回合。纯数据：self_hediff + AP0 + 不结束回合。",
   "id": "fatui_commissar_conquest",
   "name": "征服",

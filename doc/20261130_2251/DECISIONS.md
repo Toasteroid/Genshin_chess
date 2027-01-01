@@ -5104,3 +5104,23 @@ meta `enemy_windfae_align_meta.json` 增加 `fatui_head_shift: 12` 作测试 ora
 - **STATE_OWNERS**：新增四行（高价值物品与计分 / 全身掩体破坏 / 作乱关卡结束 / 可破坏道具选格）。
 - **测试**：`test_target_state` 24/0、`test_level_clear_rule` 58/0、`test_riot_actions` 28/0、`test_riot_targeting` 7/0；相关回归 `test_ui_battle_selection_state` 32/0、`test_content_pipeline` 19/0、`test_character_skills` 38/0、`test_level_restrictions` 16/0、`test_battle_result` 30/0、`test_ui_battle_scene_flow` 116/0、`test_ui_battle_click_router` 23/0。
 - **未验证项**：真实地图上的 MapView.erase_cover_at 视觉擦除、技能数据/技能栏实点、作乱 HUD/结果页、地图生成器（后续批次）。
+
+
+## 二一五、2027-01-01 第六章《天国与地狱》第一批内容落地（地图/物品池/美术/技能/时钟槽/结算/真实点击）
+
+- **地图生成器**：新增 `game/tools/mapgen/riot_plaza.mjs`（离线确定性，seed=20270101）→ `game/data/maps/winter_palace_plaza.json`（75×60 冬宫外广场；26 栋民宅 / 14 栋三房间大宅 / 26 扇砖门 / 54 件家具；广场正中 7 出生格；敌人 4 线列军+4 队长+1 指挥官+1 政委；作乱 clear rounds=12 target_score=150；同 seed `--verify` 逐字节复现）。高价值物品算法：A7/B9/C12/D15/E22，总价值 321（约 2.14×150）；A 最深里间、B 大宅中间房、C 入口/中间房、D 入口近门、E 门外大街/门口成簇（43 件门内、22 件门外，开门后全可达；分层离门均值 A>B>C>D）；家具变体只选与 `BattleStyle` HD 固定 footprint 一致的朝向（修复 barrel_b 1×2 被转成 2×1 触发 MapView HD 尺寸不符）。
+- **剧本**：新增 `game/tools/mapgen/riot_story.mjs` 解析 `doc/关卡说明/天国与地狱/天国与地狱剧本.md` 第 106-159 行 → 关卡 `script`（vol6_1_prelude 25 步 / vol6_2_epilogue 33 步；背景 Vodyanitsa_Alignment_3/4、settle_5、Vodyanitsa_7；BGM burning_down / distant_heart_longing；`battle_start` → `wait flag battle_result_continue` → 余烬章 → `level_clear`）。背景图复制进 `assets/ui/story/`，m4a 转 ogg 进 `assets/audio/`（vol6 归属）。
+- **高价值物品池**：新增内容族 `valuables`（`data/valuables/riot_pool.json`：31 条文案/图片池，A7/B6/C6/D6/E6；文案唯一来源 = 剧本 md，`riot_pool.mjs` 生成 + `--verify`）；ContentValidator 校验 schema/tiers/items；`ContentRegistry.load_valuable_pool`。
+- **作乱技能**：`riot_wild_strike`（target_destroy 无视 HP 毁 1 个相邻物品）、`riot_sweep`（target_sweep 相邻物品 5 伤害）、`riot_sabotage`（cover_break 破相邻全身掩体 + 物品 1 伤害）；CD0 / AP1 / end_turn / volume=vol6；关卡 `restrictions.skills.only` 对 7 名民兵（vol5 八人去掉沃雅妮莎）只替换主动技能，原被动保留。
+- **共享提升**：`fatui_commander` / `fatui_commissar` + 6 个技能（authority/command/military_law/conquest/dogma/cold_winter）+ 武器 `heavysmg` / `longsword` 由 vol5 改 shared（第六章复用；L1 变更，重新签发全部指纹）。
+- **美术（game_material，全部人工逐步验收）**：
+  - 时钟计量槽 V2 job `imycfyau3be11e9` #0（红/铁锈/金；中央时钟 + 两端上弦钥匙/表冠 + 芝麻链/主发条 + 金缮裂纹；无蝴蝶/无参考图/无生图刻度）；V1 候选 `imycfla1n7cb7a3` 被用户否决（蝴蝶）不接入；本地 `tools/riot_clock_import.py` 抠像/蒙版/预乘 Lanczos → `assets/ui/riot/clock_frame.png`（2100×400）+ `data/ui/riot_clock_masks/riot_clock_window.png` + `data/ui/riot_clock_style.json`；素材清单 `riot.clock_frame` 登记；`test_ui_asset_catalog` 49/0（213 文件/183 key）。
+  - 礼盒 A–E 5 个独立 job（`imycg52n75e5790`/`imycg52ne4f0374`/`imycg52nk292519`/`imycg52nq4154bf`/`imycg52nw2062e5`）人工验收；本地 `riot_gift_import.py` 抠绿/白底 → 128×128（C/D/E 按用户确认本地处理背景；D 保留金星；E 两处字母 E）。
+  - 高价值物品 31 张：5 张品级图鉴合集 job（A `imycgbn6hfcec1e`、B `imycgbn6sf4f7ba`、C `imycgbn7200f9c8`、D `imycgbn7d6d632c`、E `imycgbn7m5202f6`）人工验收；本地 `riot_valuables_import.py` 聚类切图 512×512（31 张 `assets/ui/valuables/items/`）。
+  - 作乱技能图标 1 张 3 图标合集 job `imycgbn7ua5c899`（首次 1536×512 因面积 <921600 失败，改 1536×1024 重跑；人工验收）；切 3 张 64×64 到 `assets/ui/char_skill_assets/riot/`（shared 目录）。
+  - provenance（job id / 候选 / 源 sha / 入库 sha / 处理方式）写入 `riot_pool.json` 的 items/gift_boxes/skill_icons；`test_vol6_assets` 9/0 守卫。
+- **UI**：`RiotClockBar` 挂 BattleHUD 顶栏居中（原 BOSS 血条位，900×171.43 等比）；槽下 Label 显示 `X/12`（每大回合减 1，归零与 RIOT 强制结算同源），第二行「已砸价值 分数/150」；填充红→铁锈渐变按剩余/总回合 1/12 步进（复用 `BossBarFrameView` + `boss_bar_fill.gdshader` 蒙版）；`RiotValuablePopup` 打碎物品弹窗（按 tier 从池随机图文、点击任意处关闭并显示队列下一条；沿用 `panel.battle_result` 玻璃面板）；`BattleResultLayer.show_custom_result` 复用结算页（RIOT 胜利「作乱成功」给继续 → `battle_result_continue`，失败「作乱结束」只留重玩）；BattleScene `_present_riot_result` 与 `_on_valuable_destroyed` 接线。
+- **登记/门禁**：manifest vol6 / campaign `winter_palace_plaza`（requires `winter_palace_01`）/ asset_ownership vol6 / 手测清单；`check_volume_baseline.mjs vol6` 通过；全部 7 卷指纹重签（`volume_fingerprints.json`）；`volume_digest.json` 补 vol6（3 seeds 均 over=true）；`test_architecture.mjs` 26/0（修复 content_validator 持有 `res://assets/ui/` 字面量；battle_scenario/battle_hud 超 800 行按既有技术债台账登记豁免）。
+- **测试**：新增/更新 `test_vol6_map` 46/0、`test_vol6_clock_ui` 17/0、`test_vol6_assets` 9/0、`test_vol6_click_flow` 41/0（选关→选人 7 民兵→序章真实点击→开战→三技能真实点击→弹窗→结算→继续→余烬章→level_clear 落盘）；同步 `test_ui_asset_catalog` 49/0、`test_campaign_graph` 21/0、`test_level_select_page` 18/0、`test_vol5_unit_roster` 45/0。
+- **验证结果**：全量套件 **368 套件 / 12,511 断言 / 0 失败 / WALL 108.1s**（ARCH_GUARD / FRESH_GUARD = PASS，SMOKE_EXIT=0）；全卷 digest 并行比对 **DIGEST_PARALLEL=PASS JOBS=18 FAILED=0 WALL=59.5s**（vol1–vol5 全部不变，vol6 3 seeds 一致）；`volume_fingerprints.json` 7 卷重签、`test_volume_fingerprints` 26/0；`check_volume_baseline.mjs vol6` 通过。
+- **未验证项**：真实窗口视觉实拍（手测清单 §7）；真实窗口下对计量槽/弹窗/礼盒观感的人工目检（美术候选已逐步人工验收，运行时截图留待真机）。

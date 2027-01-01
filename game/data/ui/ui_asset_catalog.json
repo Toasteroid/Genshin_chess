@@ -9,6 +9,48 @@
     "res://assets/ui/splash/"
   ],
   "assets": {
+    "riot.clock_frame": {
+      "path": "res://assets/ui/riot/clock_frame.png",
+      "category": "combat_ui",
+      "tags": [
+        "battle_hud",
+        "ai_generated",
+        "vol6",
+        "riot"
+      ],
+      "nine_slice": null,
+      "usage": "第六章「作乱」时钟计量槽整图外框（红/铁锈/金三色，中央时钟 + 两端上弦钥匙/表冠 + 芝麻链/主发条 + 金缮裂纹；无蝴蝶、无刻度；中间细长窗口透明供 BossBarFrameView 按剩余回合 1/12 步进填充；槽下数字 X/12 由 RiotClockBar Label 运行时绘制；2100×400 由 data/ui/riot_clock_style.json 按 900×171.43 等比整图居中绘制，不拉伸）",
+      "provenance": {
+        "pipeline": "game_material.image",
+        "model": "doubao-seedream-5-5-261028",
+        "selection": "manual",
+        "sources": [
+          {
+            "state": "default",
+            "path": "res://assets/ui/riot/clock_frame.png",
+            "job_id": "imycfyau3be11e9",
+            "index": 0,
+            "approved": true,
+            "file": "out/img-00.png",
+            "source_size": [
+              2688,
+              512
+            ],
+            "final_size": [
+              2100,
+              400
+            ],
+            "source_sha256": "2c89a7dce8a3422c1988fd0f57a8f2742879277cbbb3737c1ea4efacc98614d3",
+            "sha256": "db9cbbf33381ce1d3aaa59c7b3151ce0ed826388f46f5ed4911e6d759d34a9c8",
+            "processing": "green_screen_chroma_key_local + despill + alpha_premultiplied_lanczos_resize",
+            "note": "用户 2027-01-01 人工验收通过 V2（job imycfyau3be11e9 #0）：红/铁锈/金配色；中央时钟保留；两端改为上弦钥匙/表冠、边框芝麻链/主发条+金缮裂纹；无蝴蝶/无薇斯纳 Alter 纹样；窗口空白无刻度；无参考图（refs=0）。蒙版 res://data/ui/riot_clock_masks/riot_clock_window.png（sha256 abe153f833e746d2522debef80921d02033dd66dc3592af3929ffb7ccdd15652）由被框体包围的窗口绿区按列填充提取；本地 script game/tools/riot_clock_import.py。",
+            "mask_path": "res://data/ui/riot_clock_masks/riot_clock_window.png",
+            "mask_sha256": "abe153f833e746d2522debef80921d02033dd66dc3592af3929ffb7ccdd15652",
+            "refs": []
+          }
+        ]
+      }
+    },
     "button.vesna_boss_bar_frame": {
       "path": "res://assets/ui/button/vesna_boss_bar_frame.png",
       "category": "combat_ui",

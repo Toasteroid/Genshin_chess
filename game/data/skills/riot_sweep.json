@@ -1,0 +1,16 @@
+{
+  "volume": "vol6",
+  "id": "riot_sweep",
+  "name": "范围扫击",
+  "kind": "active",
+  "cd": 0,
+  "ap": 1,
+  "end_turn": true,
+  "targets": "self",
+  "range": "self",
+  "icon": "res://assets/ui/char_skill_assets/riot/riot_sweep.png",
+  "description": "对身旁周围 8 格内的所有高价值物品造成 5 点伤害，并立刻结束回合。",
+  "effect": "target_sweep",
+  "damage": 5,
+  "schema_version": 1
+}

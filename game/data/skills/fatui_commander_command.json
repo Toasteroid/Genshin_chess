@@ -1,5 +1,5 @@
 {
-  "volume": "vol5",
+  "volume": "shared",
   "_comment": "vol5 愚人众指挥官【指挥】（新增敌人单位（小型）.md 第 32 行 + 模块清单 §3.9）：被动，自身在场时为所有友方单位添加指挥光环（命中 +20%、速度 +1）。数据面 = aura_hediff；由 core/aura_field.gd 同步，不新建 buff 系统。",
   "id": "fatui_commander_command",
   "name": "指挥",
