@@ -1,0 +1,14 @@
+{
+  "name": "silent-spring-site",
+  "private": true,
+  "version": "0.1.0-preview",
+  "type": "module",
+  "description": "GitHub Pages site for The Silent Spring (zero-dependency static generator)",
+  "scripts": {
+    "sync": "node tools/sync_content.mjs",
+    "build": "node tools/build.mjs",
+    "check": "node tools/check_site.mjs",
+    "build:all": "node tools/sync_content.mjs && node tools/build.mjs && node tools/check_site.mjs",
+    "preview": "node tools/serve.mjs"
+  }
+}

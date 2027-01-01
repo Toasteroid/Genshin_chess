@@ -1,0 +1,114 @@
+{
+  "items": [
+    {
+      "id": "g-fairy-village",
+      "status": "ready",
+      "src": "assets/gallery/fairy_village_1.webp",
+      "width": 1400,
+      "height": 902,
+      "alt": "雪中的妖精村，蓝发女子弯腰拥抱一个长着翅膀的男孩，背景是积雪的木屋和远山。",
+      "caption": "妖精村",
+      "meta": "CHAPTER 01 / FAIRY VILLAGE",
+      "tags": [
+        "剧情插画",
+        "第一章"
+      ]
+    },
+    {
+      "id": "g-vodyanitsa-alignment-2",
+      "status": "ready",
+      "src": "assets/gallery/vodyanitsa_alignment_2.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "夕阳下的村庄广场，蓝发歌手站在木箱上歌唱，周围站着带翅膀的妖精和守卫。",
+      "caption": "广场上的歌声",
+      "meta": "KEY VISUAL / FROST AND WINGS",
+      "tags": [
+        "剧情插画",
+        "群像"
+      ]
+    },
+    {
+      "id": "g-militia-brokein",
+      "status": "ready",
+      "src": "assets/gallery/militia_brokein.webp",
+      "width": 1400,
+      "height": 1045,
+      "alt": "燃烧的殿堂里，金发带翼女子持剑站在红毯前，远处高台上站着蓝发女子，四周是士兵与火焰。",
+      "caption": "殿堂",
+      "meta": "STORY SCENE / THE PALACE",
+      "tags": [
+        "剧情插画",
+        "场景"
+      ]
+    },
+    {
+      "id": "g-splash-bg",
+      "status": "ready",
+      "src": "assets/gallery/lunar_flare_splash_bg.webp",
+      "width": 1400,
+      "height": 788,
+      "alt": "Lunar-Flare Studios 启动画面的深色背景图。",
+      "caption": "启动画面背景",
+      "meta": "UI / LUNAR-FLARE STUDIOS",
+      "tags": [
+        "界面",
+        "启动"
+      ]
+    },
+    {
+      "id": "g-level-select-bg",
+      "status": "ready",
+      "src": "assets/gallery/ui_bg_level_select.webp",
+      "width": 1400,
+      "height": 788,
+      "alt": "选关页面使用的深色背景图。",
+      "caption": "选关界面背景",
+      "meta": "UI / LEVEL SELECT",
+      "tags": [
+        "界面",
+        "选关"
+      ]
+    },
+    {
+      "id": "g-placeholder-01",
+      "status": "placeholder",
+      "aspect": "16 / 10",
+      "caption": "战斗画面",
+      "meta": "PLACEHOLDER / BATTLE 01",
+      "tags": [
+        "待补占位"
+      ]
+    },
+    {
+      "id": "g-placeholder-02",
+      "status": "placeholder",
+      "aspect": "16 / 10",
+      "caption": "训练场画面",
+      "meta": "PLACEHOLDER / TRAINING 02",
+      "tags": [
+        "待补占位"
+      ]
+    },
+    {
+      "id": "g-placeholder-03",
+      "status": "placeholder",
+      "aspect": "16 / 10",
+      "caption": "角色立绘",
+      "meta": "PLACEHOLDER / CHARACTER 03",
+      "tags": [
+        "待补占位"
+      ]
+    },
+    {
+      "id": "g-placeholder-04",
+      "status": "placeholder",
+      "aspect": "16 / 9",
+      "caption": "宣传视频封面",
+      "meta": "PLACEHOLDER / TRAILER 04",
+      "tags": [
+        "待补占位"
+      ]
+    }
+  ]
+}

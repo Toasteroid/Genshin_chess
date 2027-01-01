@@ -1,0 +1,1664 @@
+{
+  "units": [
+    {
+      "id": "alyosha",
+      "name": "阿廖莎 林德贝克五世",
+      "displayName": "阿廖莎 林德贝克五世",
+      "nameEn": "Alyosha Lindbeck V",
+      "role": "strike",
+      "element": "cryo",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "npcs",
+      "order": 1,
+      "avatarKey": "Alyosha",
+      "avatar": "assets/avatars/alyosha.webp",
+      "level1": {
+        "HP": 4,
+        "SPEED": 6,
+        "SHOOT": 0.88,
+        "STRIKE": 0.35,
+        "WILL": 79,
+        "MOTIVE": 114
+      },
+      "skills": [
+        {
+          "id": "alyosha_aim",
+          "name": "精确瞄准 I",
+          "kind": "active",
+          "ap": 0,
+          "cd": 6,
+          "end_turn": false,
+          "description": "远程命中率最终 +30%，持续自身 3 回合（Hediff SHOOT+0.30）。",
+          "quote": "他被训练成一个精英狙击手——对于一个只有八岁的男风仙，这是一个几乎不可想象的成就。",
+          "volume": "shared"
+        },
+        {
+          "id": "alyosha_terrain",
+          "name": "地形战术",
+          "kind": "active",
+          "ap": 0,
+          "cd": 3,
+          "end_turn": false,
+          "description": "选正上/下/左/右释放冰块：命中敌人随机击退 1~6 格；自身在场时，任何敌人每次失衡移动按实际距离的 200% 直接损失生命（每格 2 点真实伤害，无视护甲与护盾）。地形战术自己的击退同样只按这一条结算一次。",
+          "quote": "普通人无论如何，也无法在正面战场与神之眼持有者抗衡。",
+          "volume": "shared"
+        },
+        {
+          "id": "alyosha_high_ground",
+          "name": "居高临下",
+          "kind": "active",
+          "ap": 0,
+          "cd": 6,
+          "end_turn": false,
+          "description": "立刻起飞（3 次开火后落地）：地面敌人对自身最终命中 -50%、不受掩体保护；可无视 LoS 攻击掩体后单位且不计其掩体闪避。",
+          "quote": "每一个风仙都是苍穹的骑士——薇斯纳如此说道。",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": true,
+      "group": "playable",
+      "spoiler": false,
+      "chapterSlugs": [
+        "betegale-lake",
+        "fairy-village",
+        "training-camp-i"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "vodyanitsa",
+      "name": "Vodyanitsa",
+      "displayName": "沃雅妮莎",
+      "nameEn": "Vodyanitsa",
+      "role": "support",
+      "element": "hydro",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "characters",
+      "order": 1,
+      "avatarKey": "Vodyanitsa-support",
+      "avatar": "assets/avatars/vodyanitsa.webp",
+      "level1": {
+        "HP": 9,
+        "SPEED": 6,
+        "SHOOT": 0.47,
+        "STRIKE": 0.34,
+        "WILL": 78,
+        "MOTIVE": 92
+      },
+      "skills": [
+        {
+          "id": "vodyanitsa_charm",
+          "name": "伴尔共沦",
+          "kind": "active",
+          "ap": [
+            1,
+            2
+          ],
+          "cd": 6,
+          "end_turn": true,
+          "description": "控制全场 1~3 名敌人使其为自己战斗：115% 基础命中，敌人每 1 点意志 -1%；不可控 BOSS 与 Inscribed。",
+          "quote": "她唱歌。她的歌是海妖冲锋的号角，也是陆上行走的人为之疯狂的旋律。",
+          "volume": "shared"
+        },
+        {
+          "id": "vodyanitsa_coronation",
+          "name": "加冕",
+          "kind": "passive",
+          "ap": 0,
+          "cd": "PASSIVE",
+          "end_turn": false,
+          "description": "自身控制敌人时立刻补满其 HP，且其造成伤害 +3；自身每控制 1 名，受伤 +1（每回合开始刷新）。",
+          "quote": "沃雅妮莎的歌声，勾引你心中最隐秘的欲望……",
+          "volume": "shared"
+        },
+        {
+          "id": "vodyanitsa_sea_foe",
+          "name": "与海为敌",
+          "kind": "active",
+          "ap": 0,
+          "cd": 8,
+          "end_turn": false,
+          "description": "被控敌人至少存活 1 只时可用：使其全部自杀，并立刻刷新【伴尔共沦】CD；同时解除【加冕】易伤。",
+          "quote": "我不择手段。这是我登上执行官第三席的原因。",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": true,
+      "group": "playable",
+      "spoiler": false,
+      "chapterSlugs": [
+        "fairy-village",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "vesna",
+      "name": "Vesna",
+      "displayName": "薇斯纳",
+      "nameEn": "Vesna",
+      "role": "strike",
+      "element": "anemo",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "characters",
+      "order": 2,
+      "avatarKey": "Vesna-strike",
+      "avatar": "assets/avatars/vesna.webp",
+      "level1": {
+        "HP": 16,
+        "SPEED": 7,
+        "SHOOT": 0.85,
+        "STRIKE": 0.81,
+        "WILL": 99,
+        "MOTIVE": 151
+      },
+      "skills": [
+        {
+          "id": "vesna_takeoff",
+          "name": "起飞",
+          "kind": "passive",
+          "ap": 0,
+          "cd": "PASSIVE",
+          "end_turn": false,
+          "description": "进入战斗后飞行：地面敌人对自己攻击时最终命中率 -50%，但自身不受掩体保护。",
+          "quote": "她是苍穹的骑士，也是飞行的春天。",
+          "volume": "shared"
+        },
+        {
+          "id": "vesna_iron_will",
+          "name": "意志如钢",
+          "kind": "passive",
+          "ap": 0,
+          "cd": "PASSIVE",
+          "end_turn": false,
+          "description": "免疫控制效果（晕眩/控制）；免疫时头上弹出 NO EFFECT。",
+          "quote": "她已经沉默了太久，没有什么能够说服她了。",
+          "volume": "shared"
+        },
+        {
+          "id": "vesna_winter_wind",
+          "name": "冬之凯风",
+          "kind": "passive",
+          "ap": 0,
+          "cd": "PASSIVE",
+          "end_turn": false,
+          "description": "入场激活；自身行动前若有 1 名冰元素与 1 名风元素友方连续行动（等待不算行动）则再次激活，伤害 +4 后消耗。",
+          "quote": "她具有冬契军的严寒，也具有风仙一族的高贵。她同时属于二者……",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": true,
+      "group": "playable",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-i",
+        "training-camp-ii"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "visage",
+      "name": "维萨戈 彼得罗夫三世",
+      "displayName": "维萨戈 彼得罗夫三世",
+      "nameEn": "Visage Petrov III",
+      "role": "strike",
+      "element": "thunder",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "npcs",
+      "order": 2,
+      "avatarKey": "Visage-strike",
+      "avatar": "assets/avatars/visage.webp",
+      "level1": {
+        "HP": 6,
+        "SPEED": 6,
+        "SHOOT": 0.27,
+        "STRIKE": 0.88,
+        "WILL": 94,
+        "MOTIVE": 102
+      },
+      "skills": [
+        {
+          "id": "visage_splitter",
+          "name": "分裂人",
+          "kind": "active",
+          "ap": 1,
+          "cd": 4,
+          "end_turn": true,
+          "description": "用屠刀把敌人从头顶一分为二：造成 2×6 点伤害，第一段无视 DEF 与闪避（仍可被护盾/护甲减免），第二段为普通伤害。",
+          "quote": "维萨戈在妖精村的时候，是一位专门从事屠夫行业的男风仙。他身体强壮、力大无比。",
+          "volume": "shared"
+        },
+        {
+          "id": "visage_headhunt",
+          "name": "枭首",
+          "kind": "active",
+          "ap": 1,
+          "cd": 0,
+          "end_turn": true,
+          "description": "行至敌人尸体所在格：割下头颅拴在武器上（获得可叠层的「持有头颅」），并添加唯一的「枭首光环」：战场上所有敌人造成的伤害固定 -1。",
+          "quote": "正是最热爱妖精村的人，在屠杀发生后，其反抗最激烈、最不择手段。",
+          "volume": "shared"
+        },
+        {
+          "id": "visage_flail",
+          "name": "颅具链枷",
+          "kind": "active",
+          "ap": 1,
+          "cd": 4,
+          "end_turn": true,
+          "description": "把头颅甩向周围 8 格内的一名敌人：每段 6 点、无视 DEF 与闪避；消耗全部「持有头颅」，每层使段数 +1，并失去枭首光环。",
+          "quote": "对敌人心理产生终极威慑——即使物理上不那么有效的打击。",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": true,
+      "group": "playable",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-ii",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "prasatige",
+      "name": "帕拉萨提 诺维亚六世",
+      "displayName": "帕拉萨提 诺维亚六世",
+      "nameEn": "Prasatige Novia VI",
+      "role": "shield",
+      "element": "fire",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "npcs",
+      "order": 3,
+      "avatarKey": "Prasatige-shield",
+      "avatar": "assets/avatars/prasatige.webp",
+      "level1": {
+        "HP": 7,
+        "SPEED": 7,
+        "SHOOT": 0.24,
+        "STRIKE": 0.37,
+        "WILL": 69,
+        "MOTIVE": 92
+      },
+      "skills": [
+        {
+          "id": "prasatige_wings",
+          "name": "双翼复仇者",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "进入战斗后获得一次性 15 点护盾与「减免 3 点固定伤害」的 3 点护甲；两者不为 0 时护盾特效激活。",
+          "quote": "他曾经是薇斯纳最为器重的冬契军队长。",
+          "volume": "shared"
+        },
+        {
+          "id": "prasatige_bloodline",
+          "name": "血脉相连",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "救援倒地队友并协助撤退时不消耗 AP、不结束自身回合。",
+          "quote": "他总是能活下来的那个人。在他身边的人同理。",
+          "volume": "shared"
+        },
+        {
+          "id": "prasatige_retaliate",
+          "name": "以牙还牙",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "被攻击时施放金血榴弹：对攻击者及其周围 8 格所有单位（不分敌我）造成 1 点必中伤害；自身是否被命中都会反击。",
+          "quote": "但打仗的时候，没人会讨厌他。",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": true,
+      "group": "playable",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-i",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "yevgeniya",
+      "name": "叶甫格尼雅 萨拉耶夫九世",
+      "displayName": "叶甫格尼雅 萨拉耶夫九世",
+      "nameEn": "Yevgeniya Shalaev IX",
+      "role": "support",
+      "element": "cryo",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "npcs",
+      "order": 4,
+      "avatarKey": "Yevgeniya",
+      "avatar": "assets/avatars/yevgeniya.webp",
+      "level1": {
+        "HP": 4,
+        "SPEED": 6,
+        "SHOOT": 0.24,
+        "STRIKE": 0.66,
+        "WILL": 67,
+        "MOTIVE": 143
+      },
+      "skills": [
+        {
+          "id": "yevgeniya_rob",
+          "name": "劫越",
+          "kind": "active",
+          "ap": [
+            2,
+            1
+          ],
+          "cd": 6,
+          "end_turn": true,
+          "description": "相邻于敌人时可以发动。从敌人身上偷走一件武器（必须是敌人当前未持有的）。战斗结束后且萨拉幸存，它将作为战利品。技能不造成伤害。成功率等同于近战命中率，成功发动技能后敌人当前未持有的随机1件武器不可用，战斗结束后萨拉若存活，则变为己方战利品。",
+          "quote": "",
+          "volume": "shared"
+        },
+        {
+          "id": "yevgeniya_evade",
+          "name": "腾挪",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "对于离自身较近（直线距离小于5格）的敌人，额外增加67.5%最终闪避率。",
+          "quote": "",
+          "volume": "shared"
+        },
+        {
+          "id": "yevgeniya_vanishing",
+          "name": "来去无踪",
+          "kind": "active",
+          "ap": 1,
+          "cd": 2,
+          "end_turn": false,
+          "description": "向周围的敌人眼中扬起地上的沙土，随后迅速向后跳跃至多4格，期间扔出飞镖造成4点固定伤害。飞镖视作近战攻击。",
+          "quote": "",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": true,
+      "group": "playable",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-ii",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "anisya",
+      "name": "安妮西娅 戈布诺夫四世",
+      "displayName": "安妮西娅 戈布诺夫四世",
+      "nameEn": "Anisya Gorbunov IV",
+      "role": "strike",
+      "element": "fire",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "npcs",
+      "order": 5,
+      "avatarKey": "Anisya",
+      "avatar": "assets/avatars/anisya.webp",
+      "level1": {
+        "HP": 5,
+        "SPEED": 6,
+        "SHOOT": 0.36,
+        "STRIKE": 0.54,
+        "WILL": 85,
+        "MOTIVE": 110
+      },
+      "skills": [
+        {
+          "id": "anisya_chainsaw",
+          "name": "链锯",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "近战基础命中率（STRIKE）+0.35。",
+          "quote": "薇斯纳长官之前和我说过，我需要用剑，至少也得学会长矛或者干草叉——但是我不喜欢嘛！我还是喜欢和这把陪了我几十年的锯子战斗。",
+          "volume": "shared"
+        },
+        {
+          "id": "anisya_slam",
+          "name": "翔坠",
+          "kind": "active",
+          "ap": [
+            2,
+            1
+          ],
+          "cd": 4,
+          "end_turn": true,
+          "description": "高高飞起并结束当前回合：自身下一个回合开始时，在半径 2.65 内可站立的空格上以绿色虚线标出落点；点击任意落点移动过去，并对周围相邻 8 格内的所有单位（不分敌我）与靶标各造成 14 点近战伤害（必中）。空中蓄力时地面敌人对其命中率 -50%，且失去掩体保护。",
+          "quote": "你看，像这样飞起来，然后——嘿呀！把敌人剁成肉泥就好了。薇斯纳长官的飞行还怪实用的。",
+          "volume": "shared"
+        },
+        {
+          "id": "anisya_whirlwind",
+          "name": "大风车",
+          "kind": "active",
+          "ap": [
+            2,
+            1
+          ],
+          "cd": 4,
+          "end_turn": true,
+          "description": "选择 ≤5 格直线终点并旋转移动到那里：起点、每位移 1.0 距离、到达终点各判定一次半径 1 圆（圆与格相交即命中）；对范围内所有其他单位（不分敌我）与靶标每次造成 6 点近战伤害，同一目标可被多次命中。",
+          "quote": "快快快，躲开，我要开始转啦！",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": true,
+      "group": "playable",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-i",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "jeremia",
+      "name": "耶利米亚 车尔尼四世",
+      "displayName": "耶利米亚 车尔尼四世",
+      "nameEn": "Jeremia Chernienko IV",
+      "role": "support",
+      "element": "hydro",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "npcs",
+      "order": 6,
+      "avatarKey": "Jeremia",
+      "avatar": "assets/avatars/jeremia.webp",
+      "level1": {
+        "HP": 6,
+        "SPEED": 6,
+        "SHOOT": 0.17,
+        "STRIKE": 0.68,
+        "WILL": 56,
+        "MOTIVE": 99
+      },
+      "skills": [
+        {
+          "id": "jeremia_net",
+          "name": "掷网",
+          "kind": "active",
+          "ap": [
+            2,
+            1
+          ],
+          "cd": 1,
+          "end_turn": true,
+          "description": "每场战斗使用三次。向远程射程内的敌人扔出渔网，必定命中。被网住的敌人无法移动，且闪避下降相当于总闪避率的一半。敌人需要完整的1回合来解开渔网。被网住的敌人闪避率下降为最终结算，尽管敌人有“最终闪避率加成”。他们会有Hediff：“被困网中”。",
+          "quote": "",
+          "volume": "shared"
+        },
+        {
+          "id": "jeremia_pant",
+          "name": "大喘气",
+          "kind": "active",
+          "ap": 0,
+          "cd": 2,
+          "end_turn": false,
+          "description": "AP等于1时发动。立刻让自身AP回满（回复到2）。每2回合可以使用一次。",
+          "quote": "",
+          "volume": "shared"
+        },
+        {
+          "id": "jeremia_slip",
+          "name": "脚底抹油",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "自身回合结束时如果位于浅水区或沙地，则下一回合开始时，令自身当回合必定最先行动，且当回合SPEED增加5格。",
+          "quote": "",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": true,
+      "group": "playable",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-ii",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "semion",
+      "name": "西蒙 爱格霍夫十三世",
+      "displayName": "西蒙 爱格霍夫十三世",
+      "nameEn": "Semion Eghove XIII",
+      "role": "shield",
+      "element": "cryo",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "npcs",
+      "order": 7,
+      "avatarKey": "Semion",
+      "avatar": "assets/avatars/semion.webp",
+      "level1": {
+        "HP": 10,
+        "SPEED": 6,
+        "SHOOT": 0.77,
+        "STRIKE": 0.8,
+        "WILL": 94,
+        "MOTIVE": 92
+      },
+      "skills": [
+        {
+          "id": "semion_vicissitude",
+          "name": "沧桑",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "移动距离-2，主动性（决定每回合内出手次序）-35，但获得45%的近战和远程最终闪避率。",
+          "quote": "",
+          "volume": "shared"
+        },
+        {
+          "id": "semion_focus",
+          "name": "专注",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "对同一敌人第1/2/3次及以后造成伤害时，分别造成原本伤害的110%/125%/160%，向上取整。该增伤效果与其他所有效果独立计算。",
+          "quote": "",
+          "volume": "shared"
+        },
+        {
+          "id": "semion_blink",
+          "name": "翔闪",
+          "kind": "active",
+          "ap": 0,
+          "cd": 9,
+          "end_turn": false,
+          "description": "可以起飞，持续时间无限。期间西蒙可以-20%的命中率惩罚发动远程攻击，但自身失去掩体保护。起飞期间西蒙受到伤害时，有50%的概率无视伤害并瞬移至直线距离4格内的随机一个位置。瞬移时从自身正上/下/左/右四个方向随机选取，距离从1/2/3/4格内随机选取。",
+          "quote": "",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": true,
+      "group": "playable",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-ii",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "maxim",
+      "name": "马克西姆 科兹耶夫十世",
+      "displayName": "马克西姆 科兹耶夫十世",
+      "nameEn": "Maxim Kozyrev X",
+      "role": "strike",
+      "element": "anemo",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "npcs",
+      "order": 8,
+      "avatarKey": "Maxim",
+      "avatar": "assets/avatars/maxim.webp",
+      "level1": {
+        "HP": 7,
+        "SPEED": 6,
+        "SHOOT": 0.15,
+        "STRIKE": 0.67,
+        "WILL": 56,
+        "MOTIVE": 143
+      },
+      "skills": [
+        {
+          "id": "maxim_crowbar",
+          "name": "撬棍打击",
+          "kind": "active",
+          "ap": [
+            2,
+            1
+          ],
+          "cd": 2,
+          "end_turn": true,
+          "description": "只攻击正交相邻 4 格内的敌人：造成 4 点近战伤害并将其向后击退 1 格；击退落点不合法时击退无效（伤害照常）。",
+          "quote": "大部分铁制撬棍并不能长到足以对敌人造成有效杀伤的程度——马克西姆深知这一点。这一招的主要用途，是令对手在短时间内头昏眼花，并给自己接下来争取时间。",
+          "volume": "shared"
+        },
+        {
+          "id": "maxim_opportunist",
+          "name": "借机攻击",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "敌人主动移动离开正交相邻 4 格时，在其离开前以主武器正常开火一次（0 AP；命中/掩体/弹药照常；击退/传送不触发）。",
+          "quote": "雁过拔毛是每个街头混混必须掌握的技能。马克西姆的家里并不贫穷，但他仍然选择这么做——他崇尚自由的飞翔，而妖精村的学校对他而言，是一个颇为无趣的地方。",
+          "volume": "shared"
+        },
+        {
+          "id": "maxim_middle_finger",
+          "name": "竖中指",
+          "kind": "active",
+          "ap": [
+            2,
+            1
+          ],
+          "cd": 3,
+          "end_turn": true,
+          "description": "对副武器射程内的一名单位（敌我均可，不含自己）竖中指：成功率 = 60% + 自身WILL×1% − 敌方WILL×1%（友军不扣；上限100%）。成功：目标下回合开始强制移动到马克西姆周围 8 格的最近空格，马克西姆对下 1 次攻击的总闪避率 +60%。",
+          "quote": "你也许有疑问：马克西姆为什么不用左手的中指呢？这样就不影响握持武器了。真相是：马克西姆的左中指在他6年前的一次斗殴中被对手剁了下来。两个人都被送到薇斯纳家里，接受了紧闭。",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [
+        {
+          "id": "opportunist",
+          "label": "借机攻击",
+          "description": "敌方单位主动移动离开自身周围 4 格时，立刻以主武器开火一次（AP0）。",
+          "passive": true
+        }
+      ],
+      "playable": true,
+      "group": "playable",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-i",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_7thguard_arsonist",
+      "name": "第七近卫军纵火者",
+      "displayName": "第七近卫军纵火者",
+      "nameEn": "7th Guard Arsonist",
+      "role": "strike",
+      "element": "",
+      "rank": "Elite",
+      "volume": "shared",
+      "tab": "enemies",
+      "order": 1,
+      "avatarKey": "fatui_7thguard_arsonist",
+      "avatar": "assets/avatars/fatui_7thguard_arsonist.webp",
+      "level1": {
+        "HP": 8,
+        "SPEED": 4,
+        "SHOOT": 0.75,
+        "STRIKE": 0.75,
+        "WILL": 0,
+        "MOTIVE": 124
+      },
+      "skills": [
+        {
+          "id": "fatui_7thguard_ignite",
+          "name": "纵火狂",
+          "kind": "active",
+          "ap": 1,
+          "cd": 4,
+          "end_turn": true,
+          "description": "点燃自身正前方 3 格内的所有人（不分敌我）。命中率为远程射击成功率；命中者获得「燃烧」：每回合 2 点真实伤害，持续 2 回合，蹲伏可立刻扑灭。",
+          "quote": "",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": false,
+      "chapterSlugs": [
+        "fairy-village",
+        "training-camp-i",
+        "training-camp-ii"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_7thguard_captain",
+      "name": "第七近卫军队长",
+      "displayName": "第七近卫军队长",
+      "nameEn": "7th Guard Captain",
+      "role": "shield",
+      "element": "",
+      "rank": "Elite",
+      "volume": "shared",
+      "tab": "enemies",
+      "order": 2,
+      "avatarKey": "fatui_7thguard_captain",
+      "avatar": "assets/avatars/fatui_7thguard_captain.webp",
+      "level1": {
+        "HP": 9,
+        "SPEED": 4,
+        "SHOOT": 0.65,
+        "STRIKE": 0.65,
+        "WILL": 0,
+        "MOTIVE": 85
+      },
+      "skills": [
+        {
+          "id": "fatui_7thguard_defense",
+          "name": "防御强化 I",
+          "kind": "active",
+          "ap": 1,
+          "cd": 5,
+          "end_turn": true,
+          "description": "使自身和直线距离最近的 1 名单位防御力提高 2，持续 3 回合。",
+          "quote": "",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": false,
+      "chapterSlugs": [
+        "fairy-village",
+        "training-camp-i",
+        "training-camp-ii",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_guerrilla",
+      "name": "愚人众游击兵",
+      "displayName": "愚人众游击兵",
+      "nameEn": "Fatui Guerrilla",
+      "role": "support",
+      "element": "",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "enemies",
+      "order": 3,
+      "avatarKey": "fatui_guerrilla",
+      "avatar": "assets/avatars/fatui_guerrilla.webp",
+      "level1": {
+        "HP": 4,
+        "SPEED": 7,
+        "SHOOT": 0.55,
+        "STRIKE": 0.55,
+        "WILL": 0,
+        "MOTIVE": 135
+      },
+      "skills": [
+        {
+          "id": "fatui_guerrilla_aim",
+          "name": "精确瞄准 I",
+          "kind": "active",
+          "ap": 0,
+          "cd": 5,
+          "end_turn": false,
+          "description": "使自身从当前回合起，远程命中率提高 20%，持续 2 回合。",
+          "quote": "",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": false,
+      "chapterSlugs": [
+        "fairy-village",
+        "training-camp-i",
+        "training-camp-ii"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_line_infantry",
+      "name": "愚人众线列军",
+      "displayName": "愚人众线列军",
+      "nameEn": "Fatui Line Infantry",
+      "role": "strike",
+      "element": "",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "enemies",
+      "order": 4,
+      "avatarKey": "fatui_line_infantry",
+      "avatar": "assets/avatars/fatui_line_infantry.webp",
+      "level1": {
+        "HP": 4,
+        "SPEED": 4,
+        "SHOOT": 0.5,
+        "STRIKE": 0.5,
+        "WILL": 0,
+        "MOTIVE": 80
+      },
+      "skills": [],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": false,
+      "chapterSlugs": [
+        "betegale-lake",
+        "fairy-village",
+        "training-camp-i",
+        "training-camp-ii",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_blizzard_artillery",
+      "name": "愚人众暴风雪炮手",
+      "displayName": "愚人众暴风雪炮手",
+      "nameEn": "Fatui Blizzard Artillery",
+      "role": "strike",
+      "element": "",
+      "rank": "Elite",
+      "volume": "shared",
+      "tab": "enemies",
+      "order": 5,
+      "avatarKey": "fatui_blizzard_artillery",
+      "avatar": "assets/avatars/fatui_blizzard_artillery.webp",
+      "level1": {
+        "HP": 6,
+        "SPEED": 3,
+        "SHOOT": 0.55,
+        "STRIKE": 0.6,
+        "WILL": 0,
+        "MOTIVE": 76
+      },
+      "skills": [
+        {
+          "id": "fatui_artillery_burning_wings",
+          "name": "燃烧羽翼",
+          "kind": "active",
+          "ap": [
+            2,
+            1
+          ],
+          "cd": 0,
+          "end_turn": true,
+          "description": "以一名我方单位所在格为中心，标出 21 格（5×5 去四角）轰炸区；自身结束回合。下个自己回合开始前对区域内所有单位造成 12 点必中伤害（正常过减伤/护甲/军事演习）。无 CD。",
+          "quote": "",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-i",
+        "training-camp-ii"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_ghost",
+      "name": "幽灵",
+      "displayName": "幽灵",
+      "nameEn": "Ghost",
+      "role": "support",
+      "element": "",
+      "rank": "Elite",
+      "volume": "shared",
+      "tab": "enemies",
+      "order": 6,
+      "avatarKey": "fatui_ghost",
+      "avatar": "assets/avatars/fatui_ghost.webp",
+      "level1": {
+        "HP": 3,
+        "SPEED": 6,
+        "SHOOT": 0.5,
+        "STRIKE": 0.5,
+        "WILL": 0,
+        "MOTIVE": 133
+      },
+      "skills": [
+        {
+          "id": "fatui_ghost_ethereal",
+          "name": "无实体",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "受到的伤害固定为 1。",
+          "quote": "",
+          "volume": "shared"
+        },
+        {
+          "id": "fatui_ghost_veil",
+          "name": "幽灵隐现",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "自身默认处于不可被攻击状态（半透明虚化）。当我方单位位于幽灵周围 8 格内（切比雪夫 ≤1）时显形并永久失效，直到【藏匿】重新激活。",
+          "quote": "",
+          "volume": "shared"
+        },
+        {
+          "id": "fatui_ghost_hide",
+          "name": "藏匿",
+          "kind": "active",
+          "ap": [
+            2,
+            1
+          ],
+          "cd": 4,
+          "end_turn": true,
+          "description": "再次激活失效的【幽灵隐现】（重新进入不可被攻击状态）。CD4，立刻结束自身回合。",
+          "quote": "",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-i",
+        "training-camp-ii",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_mutant",
+      "name": "异变者",
+      "displayName": "异变者",
+      "nameEn": "Mutant",
+      "role": "strike",
+      "element": "",
+      "rank": "Normal",
+      "volume": "shared",
+      "tab": "enemies",
+      "order": 7,
+      "avatarKey": "fatui_mutant",
+      "avatar": "assets/avatars/fatui_mutant.webp",
+      "level1": {
+        "HP": 5,
+        "SPEED": 5,
+        "SHOOT": 0.55,
+        "STRIKE": 0.55,
+        "WILL": 0,
+        "MOTIVE": 102
+      },
+      "skills": [
+        {
+          "id": "fatui_mutant_cracked_skin",
+          "name": "龟裂皮肤",
+          "kind": "active",
+          "ap": 0,
+          "cd": 1,
+          "end_turn": false,
+          "description": "自身立刻获得 2 点 SHIELD（受技能盾上限 10 限制）。AP0，CD1，不结束回合。",
+          "quote": "",
+          "volume": "shared"
+        },
+        {
+          "id": "fatui_mutant_spring_rocket",
+          "name": "明媚的春光",
+          "kind": "active",
+          "ap": [
+            2,
+            1
+          ],
+          "cd": 0,
+          "end_turn": true,
+          "description": "肩扛式火箭炮（喀秋莎）2 连击：射程 16 格，需视线；每发独立判定，命中率 = 自身当前 SHOOT（不随距离衰减、不计目标闪避/掩体）；每发造成 2 点伤害（走正常伤害链：攻方 DMGMUL/DMGPLUS → 守方 SHOOT_DIM → ARMOR → 护盾/HP）。每场战斗仅 1 次，立刻结束自身回合。",
+          "quote": "",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-i",
+        "training-camp-ii",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_towerguard",
+      "name": "愚人众第七近卫军塔卫",
+      "displayName": "愚人众第七近卫军塔卫",
+      "nameEn": "Fatui 7th Guard Towerguard",
+      "role": "shield",
+      "element": "",
+      "rank": "Elite",
+      "volume": "shared",
+      "tab": "enemies",
+      "order": 8,
+      "avatarKey": "fatui_towerguard",
+      "avatar": "assets/avatars/fatui_towerguard.webp",
+      "level1": {
+        "HP": 4,
+        "SPEED": 8,
+        "SHOOT": 0.34,
+        "STRIKE": 0.36,
+        "WILL": 0,
+        "MOTIVE": 146
+      },
+      "skills": [
+        {
+          "id": "fatui_towerguard_meteor_speed",
+          "name": "如流星一般",
+          "kind": "active",
+          "ap": 0,
+          "cd": 3,
+          "end_turn": false,
+          "description": "自身移速（SPEED）增加 3，持续 1 回合。AP0，CD3，不结束回合。",
+          "quote": "",
+          "volume": "shared"
+        },
+        {
+          "id": "fatui_towerguard_rock_defense",
+          "name": "如磐石一般",
+          "kind": "active",
+          "ap": 0,
+          "cd": 3,
+          "end_turn": false,
+          "description": "自身额外获得 30% 远程减伤（SHOOT_DIM）和 30% 近战减伤（STRIKE_DIM），持续 1 回合。AP0，CD3，不结束回合。",
+          "quote": "",
+          "volume": "shared"
+        },
+        {
+          "id": "fatui_towerguard_steel_bash",
+          "name": "钢铁般的至冬人",
+          "kind": "active",
+          "ap": [
+            2,
+            1
+          ],
+          "cd": 3,
+          "end_turn": true,
+          "description": "对正交相邻的一名我方单位猛力盾击，不造成伤害；沿塔卫指向目标的方向击退 6 格（失衡移动，撞墙/单位即停），并附加【迷茫】（下个回合开始时最大 AP 2→1，生效一次后清除）。CD3，立刻结束自身回合。",
+          "quote": "",
+          "volume": "shared"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": false,
+      "chapterSlugs": [
+        "training-camp-i",
+        "training-camp-ii",
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_psychics",
+      "name": "愚人众灵能士兵",
+      "displayName": "愚人众灵能士兵",
+      "nameEn": "Fatui Psychic",
+      "role": "strike",
+      "element": "",
+      "rank": "Elite",
+      "volume": "vol5",
+      "tab": "enemies",
+      "order": 9,
+      "avatarKey": "fatui_psychics",
+      "avatar": "assets/avatars/fatui_psychics.webp",
+      "level1": {
+        "HP": 8,
+        "SPEED": 3,
+        "SHOOT": 0.6,
+        "STRIKE": 0.55,
+        "WILL": 46,
+        "MOTIVE": 84
+      },
+      "skills": [
+        {
+          "id": "fatui_psychics_mind_end",
+          "name": "心灵的终结",
+          "kind": "active",
+          "ap": [
+            1,
+            2
+          ],
+          "cd": 7,
+          "end_turn": true,
+          "description": "以 90% 的基础概率控制我方任意 1 名单位（优先持有远程主武器者）：目标每 1 点 WILL 降低 1% 成功率；有控制免疫（意志如钢）则无效化；控制持续 1 回合。CD7，立刻结束自身回合。",
+          "quote": "",
+          "volume": "vol5"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": true,
+      "chapterSlugs": [],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_psychics_marshal",
+      "name": "巴格拉米扬元帅",
+      "displayName": "巴格拉米扬元帅",
+      "nameEn": "Marshal Bagramyan",
+      "role": "strike",
+      "element": "",
+      "rank": "Inscribed",
+      "volume": "vol5",
+      "tab": "enemies",
+      "order": 10,
+      "avatarKey": "fatui_psychics",
+      "avatar": "assets/avatars/fatui_psychics_marshal.webp",
+      "level1": {
+        "HP": 22,
+        "SPEED": 3,
+        "SHOOT": 0.7,
+        "STRIKE": 0.65,
+        "WILL": 274,
+        "MOTIVE": 91
+      },
+      "skills": [
+        {
+          "id": "fatui_marshal_multi_shot",
+          "name": "一心三用",
+          "kind": "passive",
+          "ap": null,
+          "cd": null,
+          "end_turn": false,
+          "description": "被动：普通射击同时攻击我方 3 个单位。",
+          "quote": "",
+          "volume": "vol5"
+        },
+        {
+          "id": "fatui_marshal_authority_era",
+          "name": "威权时代",
+          "kind": "passive",
+          "ap": 2,
+          "cd": null,
+          "end_turn": false,
+          "description": "被动：自身 HP 每次下降时，立刻在本次其他单位行动后获得自己的 1 个回合；该回合的 2 点 AP 全部用于移动，不能用于其他任何操作。优先寻找我方最少单位数量、有视线的掩体后阵位。",
+          "quote": "",
+          "volume": "vol5"
+        },
+        {
+          "id": "fatui_psychics_mind_end_i",
+          "name": "心灵的终结 I",
+          "kind": "active",
+          "ap": [
+            1,
+            2
+          ],
+          "cd": 7,
+          "end_turn": true,
+          "description": "以 100% 的基础概率控制我方任意 1 名单位（优先持有远程主武器者）：目标每 1 点 WILL 降低 1% 成功率；有控制免疫（意志如钢）则无效化；控制持续 1 回合。CD7，立刻结束自身回合。",
+          "quote": "",
+          "volume": "vol5"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": true,
+      "chapterSlugs": [
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_commander",
+      "name": "愚人众指挥官",
+      "displayName": "愚人众指挥官",
+      "nameEn": "Fatui Commander",
+      "role": "support",
+      "element": "",
+      "rank": "Inscribed",
+      "volume": "vol5",
+      "tab": "enemies",
+      "order": 11,
+      "avatarKey": "fatui_commander",
+      "avatar": "assets/avatars/fatui_commander.webp",
+      "level1": {
+        "HP": 19,
+        "SPEED": 4,
+        "SHOOT": 0.58,
+        "STRIKE": 0.63,
+        "WILL": 92,
+        "MOTIVE": 164
+      },
+      "skills": [
+        {
+          "id": "fatui_commander_authority",
+          "name": "权能法度",
+          "kind": "active",
+          "ap": [
+            1,
+            2
+          ],
+          "cd": 2,
+          "end_turn": true,
+          "description": "近战攻击造成 3 连击，无视近战武器原本的连击次数。CD2，立刻结束自身回合。",
+          "quote": "",
+          "volume": "vol5"
+        },
+        {
+          "id": "fatui_commander_command",
+          "name": "指挥",
+          "kind": "passive",
+          "ap": null,
+          "cd": null,
+          "end_turn": false,
+          "description": "被动：自身在场时为所有友方单位添加指挥光环（命中率 +20%，速度 +1）。",
+          "quote": "",
+          "volume": "vol5"
+        },
+        {
+          "id": "fatui_commander_military_law",
+          "name": "军法",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "被动：立刻处决被心控的友方单位（造成等同于其当前生命值的真实伤害）。",
+          "quote": "",
+          "volume": "vol5"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": true,
+      "chapterSlugs": [
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_commissar",
+      "name": "愚人众政委",
+      "displayName": "愚人众政委",
+      "nameEn": "Fatui Commissar",
+      "role": "support",
+      "element": "",
+      "rank": "Inscribed",
+      "volume": "vol5",
+      "tab": "enemies",
+      "order": 12,
+      "avatarKey": "fatui_commissar",
+      "avatar": "assets/avatars/fatui_commissar.webp",
+      "level1": {
+        "HP": 23,
+        "SPEED": 4,
+        "SHOOT": 0.63,
+        "STRIKE": 0.68,
+        "WILL": 98,
+        "MOTIVE": 172
+      },
+      "skills": [
+        {
+          "id": "fatui_commissar_conquest",
+          "name": "征服",
+          "kind": "active",
+          "ap": 0,
+          "cd": 6,
+          "end_turn": false,
+          "description": "自身的 SPEED 在 3 回合内爆发式增加 8 点。CD6，AP0，不结束自身回合。",
+          "quote": "",
+          "volume": "vol5"
+        },
+        {
+          "id": "fatui_commissar_dogma",
+          "name": "教条",
+          "kind": "active",
+          "ap": 2,
+          "cd": 6,
+          "end_turn": true,
+          "description": "指定场上的 3 名友方单位，使其在 3 回合内造成的伤害固定增加 2，受到的伤害固定减少 1。CD6，立刻结束自身的回合。",
+          "quote": "",
+          "volume": "vol5"
+        },
+        {
+          "id": "fatui_commissar_cold_winter",
+          "name": "冷峻无情的至冬人",
+          "kind": "active",
+          "ap": 2,
+          "cd": 6,
+          "end_turn": true,
+          "description": "使 1 名敌人获得【恐惧】：自身的下一个自己回合开始时不受控制四处乱跑，持续 1 回合后解除。CD6，立刻结束自身的回合。",
+          "quote": "",
+          "volume": "vol5"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": true,
+      "chapterSlugs": [
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_meteorology",
+      "name": "愚人众工程兵",
+      "displayName": "愚人众工程兵",
+      "nameEn": "Fatui Engineer",
+      "role": "support",
+      "element": "",
+      "rank": "Elite",
+      "volume": "vol5",
+      "tab": "enemies",
+      "order": 13,
+      "avatarKey": "fatui_meteorology",
+      "avatar": "assets/avatars/fatui_meteorology.webp",
+      "level1": {
+        "HP": 4,
+        "SPEED": 4,
+        "SHOOT": 0.45,
+        "STRIKE": 0.45,
+        "WILL": 0,
+        "MOTIVE": 82
+      },
+      "skills": [
+        {
+          "id": "fatui_meteorology_info_support",
+          "name": "信息支援",
+          "kind": "active",
+          "ap": 2,
+          "cd": 6,
+          "end_turn": true,
+          "description": "为我方 3 名作战人员附加标记：被命中率 +15%。标记持续 3 回合，蹲伏可以立刻解除标记。CD6，立刻结束自身的回合。",
+          "quote": "",
+          "volume": "vol5"
+        },
+        {
+          "id": "fatui_meteorology_fire_support",
+          "name": "火力支援",
+          "kind": "active",
+          "ap": 2,
+          "cd": 6,
+          "end_turn": true,
+          "description": "以 3 名我方作战人员为中心，各自标定 3×3 轰炸区；自身下一个回合开始时，对所有轰炸区内的人员造成 12 点必中伤害（可被护甲、护盾、减伤抵挡）。CD6，立刻结束自身的回合。",
+          "quote": "",
+          "volume": "vol5"
+        }
+      ],
+      "reactions": [
+        {
+          "id": "fatui_tenacious_winter",
+          "label": "百折不挠的至冬人",
+          "description": "受到伤害后若来源处于自身近战范围内，立刻进行一次近战攻击。",
+          "passive": true
+        }
+      ],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": true,
+      "chapterSlugs": [
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_houndtrainer",
+      "name": "愚人众战犬训练员",
+      "displayName": "愚人众战犬训练员",
+      "nameEn": "Fatui Hound Trainer",
+      "role": "support",
+      "element": "",
+      "rank": "Elite",
+      "volume": "vol5",
+      "tab": "enemies",
+      "order": 14,
+      "avatarKey": "fatui_houndtrainer",
+      "avatar": "assets/avatars/fatui_houndtrainer.webp",
+      "level1": {
+        "HP": 3,
+        "SPEED": 5,
+        "SHOOT": 0.6,
+        "STRIKE": 0.6,
+        "WILL": 0,
+        "MOTIVE": 155
+      },
+      "skills": [
+        {
+          "id": "fatui_houndtrainer_release",
+          "name": "释放战犬",
+          "kind": "active",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "入场施放，仅限一次：在自身正左 / 正右两格各施放 1 条哈士奇（4 HP / 1 DEF / 195 MOTIVE / 8 SPEED，近战【咬合】0.70 命中 2 伤害）。",
+          "quote": "",
+          "volume": "vol5"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": true,
+      "chapterSlugs": [
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_husky",
+      "name": "哈士奇",
+      "displayName": "哈士奇",
+      "nameEn": "Husky",
+      "role": "strike",
+      "element": "",
+      "rank": "Normal",
+      "volume": "vol5",
+      "tab": "enemies",
+      "order": 15,
+      "avatarKey": "fatui_husky",
+      "avatar": "assets/avatars/fatui_husky.webp",
+      "level1": {
+        "HP": 4,
+        "SPEED": 8,
+        "SHOOT": 0,
+        "STRIKE": 0.7,
+        "WILL": 0,
+        "MOTIVE": 195
+      },
+      "skills": [],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": true,
+      "chapterSlugs": [],
+      "hasCodex": true
+    },
+    {
+      "id": "fatui_biochemicals",
+      "name": "愚人众生化兵",
+      "displayName": "愚人众生化兵",
+      "nameEn": "Fatui Biochemist",
+      "role": "strike",
+      "element": "",
+      "rank": "Normal",
+      "volume": "vol5",
+      "tab": "enemies",
+      "order": 16,
+      "avatarKey": "fatui_biochemicals",
+      "avatar": "assets/avatars/fatui_biochemicals.webp",
+      "level1": {
+        "HP": 5,
+        "SPEED": 6,
+        "SHOOT": 0.55,
+        "STRIKE": 0.55,
+        "WILL": 0,
+        "MOTIVE": 101
+      },
+      "skills": [
+        {
+          "id": "fatui_biochemicals_filter",
+          "name": "滤毒罐",
+          "kind": "passive",
+          "ap": 0,
+          "cd": 0,
+          "end_turn": false,
+          "description": "被动：自身免疫【中毒】族伤害。",
+          "quote": "",
+          "volume": "vol5"
+        },
+        {
+          "id": "fatui_biochemicals_gas",
+          "name": "喷洒毒气",
+          "kind": "active",
+          "ap": 1,
+          "cd": 3,
+          "end_turn": true,
+          "description": "对正前方 3 格内所有人员（不分敌我）喷洒毒气：命中者获得【中毒】（自身回合开始前失去 2 点 HP，持续 2 回合，与中毒 I/II/III 同族相顶）。CD3，立刻结束自身回合。",
+          "quote": "",
+          "volume": "vol5"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": true,
+      "chapterSlugs": [
+        "avengers"
+      ],
+      "hasCodex": true
+    },
+    {
+      "id": "Vesna_alter",
+      "name": "薇斯纳 Alter",
+      "displayName": "薇斯纳 Alter",
+      "nameEn": "Vesna Alter",
+      "role": "strike",
+      "element": "",
+      "rank": "BOSS",
+      "volume": "vol5",
+      "tab": "enemies",
+      "order": 17,
+      "avatarKey": "Vesna_Alter",
+      "avatar": "assets/avatars/Vesna_alter.webp",
+      "level1": {
+        "HP": 42,
+        "SPEED": 14,
+        "SHOOT": 0.85,
+        "STRIKE": 0.85,
+        "WILL": 999,
+        "MOTIVE": 164
+      },
+      "skills": [
+        {
+          "id": "vesna_alter_storm",
+          "name": "暴风",
+          "kind": "active",
+          "ap": [
+            2
+          ],
+          "cd": 0,
+          "end_turn": true,
+          "description": "对场上除自己以外的所有单位向地图正下方强制失衡位移 9~12 格，不造成伤害。施放者免疫自己的技能。结束自身回合。",
+          "quote": "",
+          "volume": "vol5"
+        },
+        {
+          "id": "vesna_alter_wind_sword",
+          "name": "翔风剑",
+          "kind": "active",
+          "ap": 2,
+          "cd": 0,
+          "end_turn": true,
+          "description": "随机 50% 行 + 50% 列（不连续 3 行/列）标定轰炸区；施放者下个自己回合开始时对区内人员造成 12 点必中伤害。",
+          "quote": "",
+          "volume": "vol5"
+        },
+        {
+          "id": "vesna_alter_parallax",
+          "name": "视差轰炸",
+          "kind": "active",
+          "ap": 2,
+          "cd": 0,
+          "end_turn": true,
+          "description": "两个 9×9（去四角）轰炸区；施放者下个自己回合开始时对区内人员造成 12 点必中伤害。",
+          "quote": "",
+          "volume": "vol5"
+        },
+        {
+          "id": "vesna_alter_slash",
+          "name": "偏差打击",
+          "kind": "active",
+          "ap": 2,
+          "cd": 0,
+          "end_turn": true,
+          "description": "以 Boss↔目标连线为轴，顺/逆时针各转 45° 的两道刀光（贯穿全屏、向前无限延伸直到地图边缘；剑气沿两条射线飞出）；施放者下个自己回合开始时对区内人员造成 12 点必中伤害。",
+          "quote": "",
+          "volume": "vol5"
+        }
+      ],
+      "reactions": [],
+      "playable": false,
+      "group": "enemies",
+      "spoiler": true,
+      "chapterSlugs": [
+        "avengers"
+      ],
+      "hasCodex": true
+    }
+  ],
+  "allUnitsCount": 37,
+  "playable": [
+    "alyosha",
+    "vodyanitsa",
+    "vesna",
+    "visage",
+    "prasatige",
+    "yevgeniya",
+    "anisya",
+    "jeremia",
+    "semion",
+    "maxim"
+  ],
+  "enemies": [
+    "fatui_7thguard_arsonist",
+    "fatui_7thguard_captain",
+    "fatui_guerrilla",
+    "fatui_line_infantry",
+    "fatui_blizzard_artillery",
+    "fatui_ghost",
+    "fatui_mutant",
+    "fatui_towerguard",
+    "fatui_psychics",
+    "fatui_psychics_marshal",
+    "fatui_commander",
+    "fatui_commissar",
+    "fatui_meteorology",
+    "fatui_houndtrainer",
+    "fatui_husky",
+    "fatui_biochemicals",
+    "Vesna_alter"
+  ],
+  "counts": {
+    "total": 37,
+    "codex": 27,
+    "playable": 10,
+    "enemies": 17
+  },
+  "generatedFrom": [
+    "game/data/units/*.json",
+    "game/data/skills/*.json",
+    "game/data/reactions/*.json",
+    "game/data/maps/*.json"
+  ]
+}

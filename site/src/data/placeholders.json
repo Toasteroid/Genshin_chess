@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "note": "占位符台账：页面中 PlaceholderSlot 使用的 id 必须在此登记。状态 pending 表示素材待补。",
+  "items": [
+    {
+      "id": "release-banner",
+      "route": "/download/",
+      "slot": "Release 主卡片",
+      "what": "发行版主视觉与版本信息",
+      "requirement": "Windows 发行包信息确定后替换",
+      "preferredSize": "1600x900",
+      "phase": "P3",
+      "status": "pending"
+    },
+    {
+      "id": "release-button",
+      "route": "/download/",
+      "slot": "下载按钮",
+      "what": "Windows 发行包下载按钮",
+      "requirement": "由 release.json 状态 released 时真实渲染",
+      "preferredSize": "按钮",
+      "phase": "P3",
+      "status": "pending"
+    },
+    {
+      "id": "chapter-shot-1",
+      "route": "/intro/chapters/*",
+      "slot": "章节画面 1",
+      "what": "实机截图 1",
+      "requirement": "16:9 截图，宽度不小于 1600px，WebP 或 AVIF；作为正式宣传素材登记",
+      "preferredSize": "1600x900",
+      "phase": "P3",
+      "status": "pending"
+    },
+    {
+      "id": "chapter-shot-2",
+      "route": "/intro/chapters/*",
+      "slot": "章节画面 2",
+      "what": "实机截图 2",
+      "requirement": "16:9 截图，宽度不小于 1600px，WebP 或 AVIF；作为正式宣传素材登记",
+      "preferredSize": "1600x900",
+      "phase": "P3",
+      "status": "pending"
+    },
+    {
+      "id": "character-bio",
+      "route": "/intro/characters/*",
+      "slot": "人物档案长文",
+      "what": "角色或敌人的长文档案",
+      "requirement": "编辑文案，Markdown；没有文案时不显示该区块以外不出现空样式",
+      "preferredSize": "文本",
+      "phase": "P3",
+      "status": "pending"
+    },
+    {
+      "id": "gallery-01",
+      "route": "/gallery/",
+      "slot": "画廊占位 01",
+      "what": "战斗画面",
+      "requirement": "实机截图或官方宣传图",
+      "preferredSize": "16:10",
+      "phase": "P3",
+      "status": "pending"
+    },
+    {
+      "id": "gallery-02",
+      "route": "/gallery/",
+      "slot": "画廊占位 02",
+      "what": "训练场画面",
+      "requirement": "实机截图或官方宣传图",
+      "preferredSize": "16:10",
+      "phase": "P3",
+      "status": "pending"
+    },
+    {
+      "id": "gallery-03",
+      "route": "/gallery/",
+      "slot": "画廊占位 03",
+      "what": "角色立绘",
+      "requirement": "正式立绘或宣传图",
+      "preferredSize": "16:10",
+      "phase": "P3",
+      "status": "pending"
+    },
+    {
+      "id": "gallery-04",
+      "route": "/gallery/",
+      "slot": "画廊占位 04",
+      "what": "宣传视频封面",
+      "requirement": "16:9 封面，视频上线时附 poster",
+      "preferredSize": "16:9",
+      "phase": "P3",
+      "status": "pending"
+    },
+    {
+      "id": "trailer",
+      "route": "/intro/",
+      "slot": "宣传视频",
+      "what": "宣传视频",
+      "requirement": "16:9，附 poster，提供显式播放按钮，不自动播放",
+      "preferredSize": "1920x1080",
+      "phase": "P3",
+      "status": "pending",
+      "unused": true
+    }
+  ]
+}

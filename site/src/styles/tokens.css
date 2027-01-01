@@ -1,0 +1,104 @@
+/* tokens.css — single source of truth for colors, type, spacing, radius and motion */
+@font-face {
+  font-family: "Source Han Sans CN";
+  src: url("../../fonts/SourceHanSansCN-Regular.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Han Sans CN";
+  src: url("../../fonts/SourceHanSansCN-Bold.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../fonts/JetBrainsMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../fonts/JetBrainsMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LXGW WenKai Lite";
+  src: url("../../fonts/LXGWWenKaiLite-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg-void: #040912;
+  --night-0: #07182B;
+  --night-1: #0A1F36;
+  --night-2: #12314D;
+  --star-0: #F4FBFF;
+  --star-1: #C7D8E8;
+  --muted: #7A93AA;
+  --star-2: #BAC9FF;
+  --signal: #7FD4FF;
+  --signal-strong: #2F7BFF;
+  --ok: #6FE0B0;
+  --warn: #F4E5B1;
+  --err: #FF7A8A;
+  --danger-ink: #6E1B24;
+  --danger-line: #8E2A34;
+  --line: rgba(127, 212, 255, 0.22);
+  --line-strong: rgba(127, 212, 255, 0.48);
+  --line-soft: rgba(244, 251, 255, 0.12);
+  --grid: rgba(127, 212, 255, 0.07);
+  --panel-top: rgba(12, 36, 60, 0.78);
+  --panel-bottom: rgba(7, 24, 43, 0.62);
+  --panel-solid: #0A1A2C;
+  --panel-border: rgba(244, 251, 255, 0.14);
+  --glow: rgba(127, 212, 255, 0.18);
+  --cyan-a04: rgba(127, 212, 255, 0.04);
+  --cyan-a08: rgba(127, 212, 255, 0.08);
+  --cyan-a16: rgba(127, 212, 255, 0.16);
+  --cyan-a32: rgba(127, 212, 255, 0.32);
+  --overlay-0: rgba(4, 9, 18, 0);
+  --overlay-60: rgba(4, 9, 18, 0.6);
+  --overlay-85: rgba(4, 9, 18, 0.86);
+  --overlay-96: rgba(4, 9, 18, 0.96);
+  --ink-on-cyan: #04121F;
+  --line-vodyanitsa: #4AA8FF;
+  --line-vesna: #6FE0B0;
+  --line-odette: #C78BFF;
+  --radius: 8px;
+  --radius-sm: 4px;
+  --border: 1px solid var(--panel-border);
+  --shadow: 0 16px 40px rgba(2, 8, 18, 0.45);
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-cn: "Source Han Sans CN", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-kai: "LXGW WenKai Lite", "LXGW WenKai", cursive;
+  --content-max: 1200px;
+  --text-max: 70ch;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-mid: 220ms;
+  --dur-slow: 520ms;
+}

@@ -1,0 +1,381 @@
+{
+  "chapters": [
+    {
+      "index": 1,
+      "slug": "fairy-village",
+      "levelId": "fairy_village_01",
+      "volume": "vol1",
+      "title": "妖精村",
+      "manifestTitle": "妖精村的日常",
+      "en": "FAIRY VILLAGE",
+      "kindZh": "歼灭型教学",
+      "kindEn": "ANNIHILATION",
+      "description": "一切的起点始于亥珀玻瑞亚，古老的“黄金城”。如今在至冬的边陲小镇中，黄金的造物们已然忘记了古老之城的覆灭，无忧无虑地生活着。然而，一切的和平却是灾灭的肇始......",
+      "line": "vodyanitsa",
+      "lineName": "沃雅妮莎线",
+      "lineColor": "#4aa8ff",
+      "requires": [],
+      "size": {
+        "w": 115,
+        "h": 90
+      },
+      "difficulty": "normal",
+      "difficultyLabel": "普通",
+      "difficultyEn": "NORMAL",
+      "clear": {
+        "type": "annihilation",
+        "gate": "story_end"
+      },
+      "clearType": "annihilation",
+      "waves": 3,
+      "scriptChapters": 6,
+      "requiredUnits": [
+        {
+          "id": "alyosha",
+          "name": "阿廖莎 林德贝克五世",
+          "avatar": "assets/avatars/alyosha.webp"
+        },
+        {
+          "id": "vodyanitsa",
+          "name": "沃雅妮莎",
+          "avatar": "assets/avatars/vodyanitsa.webp"
+        }
+      ],
+      "requiredIds": [
+        "alyosha",
+        "vodyanitsa"
+      ],
+      "enemyIds": [
+        "fatui_line_infantry",
+        "fatui_guerrilla",
+        "fatui_7thguard_captain",
+        "fatui_7thguard_arsonist"
+      ],
+      "idleCount": 1,
+      "spoiler": false
+    },
+    {
+      "index": 2,
+      "slug": "betegale-lake",
+      "levelId": "betegale_lake_01",
+      "volume": "vol2",
+      "title": "贝特佳勒湖战役",
+      "manifestTitle": "贝特佳勒湖战役",
+      "en": "BETEGALE LAKE",
+      "kindZh": "营救型",
+      "kindEn": "RESCUE",
+      "description": "罪恶之事已成，至冬的命运被推入了仇恨的螺旋。年少的妖精自湖中爬出，甘愿将自身锻造为射向冬宫的，最锋利的子弹。",
+      "line": "vodyanitsa",
+      "lineName": "沃雅妮莎线",
+      "lineColor": "#4aa8ff",
+      "requires": [
+        "fairy_village_01"
+      ],
+      "size": {
+        "w": 90,
+        "h": 60
+      },
+      "difficulty": "normal",
+      "difficultyLabel": "普通",
+      "difficultyEn": "NORMAL",
+      "clear": {
+        "type": "rescue",
+        "gate": "battle_start",
+        "required": 3,
+        "tiers": [
+          {
+            "rescued": 3,
+            "label": "通关"
+          },
+          {
+            "rescued": 6,
+            "label": "优秀"
+          },
+          {
+            "rescued": 9,
+            "label": "完美"
+          }
+        ]
+      },
+      "clearType": "rescue",
+      "waves": 0,
+      "scriptChapters": 9,
+      "requiredUnits": [
+        {
+          "id": "alyosha",
+          "name": "阿廖莎 林德贝克五世",
+          "avatar": "assets/avatars/alyosha.webp"
+        }
+      ],
+      "requiredIds": [
+        "alyosha"
+      ],
+      "enemyIds": [
+        "fatui_line_infantry"
+      ],
+      "idleCount": 87,
+      "spoiler": false
+    },
+    {
+      "index": 3,
+      "slug": "training-camp-i",
+      "levelId": "fairy_village_trainground",
+      "volume": "vol3",
+      "title": "第一次军事演习 上",
+      "manifestTitle": "第一次军事演习 上",
+      "en": "TRAINING CAMP I",
+      "kindZh": "高难度特训",
+      "kindEn": "TRAINING / HARD",
+      "description": "古老的白沙皇曾经组建了最初的妖精联军。新生的水妖决定扛起大旗，组建新的妖精联军——就叫“第一次妖精联军”吧，呵呵。总要有人走向地狱——若不是我，那是谁呢？",
+      "line": "vodyanitsa",
+      "lineName": "沃雅妮莎线",
+      "lineColor": "#4aa8ff",
+      "requires": [
+        "betegale_lake_01"
+      ],
+      "size": {
+        "w": 115,
+        "h": 90
+      },
+      "difficulty": "hard",
+      "difficultyLabel": "高难度",
+      "difficultyEn": "HARD",
+      "clear": {
+        "type": "annihilation",
+        "gate": "story_end"
+      },
+      "clearType": "annihilation",
+      "waves": 3,
+      "scriptChapters": 8,
+      "requiredUnits": [
+        {
+          "id": "maxim",
+          "name": "马克西姆 科兹耶夫十世",
+          "avatar": "assets/avatars/maxim.webp"
+        },
+        {
+          "id": "alyosha",
+          "name": "阿廖莎 林德贝克五世",
+          "avatar": "assets/avatars/alyosha.webp"
+        },
+        {
+          "id": "anisya",
+          "name": "安妮西娅 戈布诺夫四世",
+          "avatar": "assets/avatars/anisya.webp"
+        },
+        {
+          "id": "prasatige",
+          "name": "帕拉萨提 诺维亚六世",
+          "avatar": "assets/avatars/prasatige.webp"
+        },
+        {
+          "id": "vesna",
+          "name": "薇斯纳",
+          "avatar": "assets/avatars/vesna.webp"
+        }
+      ],
+      "requiredIds": [
+        "maxim",
+        "alyosha",
+        "anisya",
+        "prasatige",
+        "vesna"
+      ],
+      "enemyIds": [
+        "fatui_line_infantry",
+        "fatui_guerrilla",
+        "fatui_7thguard_captain",
+        "fatui_7thguard_arsonist",
+        "fatui_mutant",
+        "fatui_towerguard",
+        "fatui_ghost",
+        "fatui_blizzard_artillery"
+      ],
+      "idleCount": 14,
+      "spoiler": false
+    },
+    {
+      "index": 4,
+      "slug": "training-camp-ii",
+      "levelId": "fairy_village_trainground_2",
+      "volume": "vol4",
+      "title": "第一次军事演习 下",
+      "manifestTitle": "第一次军事演习 下",
+      "en": "TRAINING CAMP II",
+      "kindZh": "高难度特训 与结尾 MV",
+      "kindEn": "TRAINING / HARD",
+      "description": "A5 特勤队接过 A2 预备队的枪。没有胜利是理所应当的，没有胜利是不需要付出代价的——如果一定要有人走向地狱，那就是我们。",
+      "line": "vodyanitsa",
+      "lineName": "沃雅妮莎线",
+      "lineColor": "#4aa8ff",
+      "requires": [
+        "fairy_village_trainground"
+      ],
+      "size": {
+        "w": 115,
+        "h": 90
+      },
+      "difficulty": "hard",
+      "difficultyLabel": "高难度",
+      "difficultyEn": "HARD",
+      "clear": {
+        "type": "annihilation",
+        "gate": "story_end"
+      },
+      "clearType": "annihilation",
+      "waves": 3,
+      "scriptChapters": 8,
+      "requiredUnits": [
+        {
+          "id": "jeremia",
+          "name": "耶利米亚 车尔尼四世",
+          "avatar": "assets/avatars/jeremia.webp"
+        },
+        {
+          "id": "semion",
+          "name": "西蒙 爱格霍夫十三世",
+          "avatar": "assets/avatars/semion.webp"
+        },
+        {
+          "id": "visage",
+          "name": "维萨戈 彼得罗夫三世",
+          "avatar": "assets/avatars/visage.webp"
+        },
+        {
+          "id": "yevgeniya",
+          "name": "叶甫格尼雅 萨拉耶夫九世",
+          "avatar": "assets/avatars/yevgeniya.webp"
+        },
+        {
+          "id": "vesna",
+          "name": "薇斯纳",
+          "avatar": "assets/avatars/vesna.webp"
+        }
+      ],
+      "requiredIds": [
+        "jeremia",
+        "semion",
+        "visage",
+        "yevgeniya",
+        "vesna"
+      ],
+      "enemyIds": [
+        "fatui_line_infantry",
+        "fatui_guerrilla",
+        "fatui_7thguard_captain",
+        "fatui_7thguard_arsonist",
+        "fatui_mutant",
+        "fatui_towerguard",
+        "fatui_ghost",
+        "fatui_blizzard_artillery"
+      ],
+      "idleCount": 5,
+      "spoiler": false
+    },
+    {
+      "index": 5,
+      "slug": "avengers",
+      "levelId": "winter_palace_01",
+      "volume": "vol5",
+      "title": "复仇者们",
+      "manifestTitle": "复仇者们",
+      "en": "THE AVENGERS",
+      "kindZh": "三合一地图 与 BOSS",
+      "kindEn": "3-IN-1 MAP / BOSS",
+      "description": "A2 预备队自西侧小门潜入，A5 特勤队强攻冬宫正门。两支队伍在中央广场汇合，而等待他们的是愚人众的灵能士兵与换上第七近卫军制服的薇斯纳。",
+      "line": "vodyanitsa",
+      "lineName": "沃雅妮莎线",
+      "lineColor": "#4aa8ff",
+      "requires": [
+        "fairy_village_trainground_2"
+      ],
+      "size": {
+        "w": 150,
+        "h": 50
+      },
+      "difficulty": "epic",
+      "difficultyLabel": "史诗难度",
+      "difficultyEn": "EPIC",
+      "clear": {
+        "type": "annihilation",
+        "gate": "story_end"
+      },
+      "clearType": "annihilation",
+      "waves": 6,
+      "scriptChapters": 7,
+      "requiredUnits": [
+        {
+          "id": "vodyanitsa",
+          "name": "沃雅妮莎",
+          "avatar": "assets/avatars/vodyanitsa.webp"
+        },
+        {
+          "id": "yevgeniya",
+          "name": "叶甫格尼雅 萨拉耶夫九世",
+          "avatar": "assets/avatars/yevgeniya.webp"
+        },
+        {
+          "id": "anisya",
+          "name": "安妮西娅 戈布诺夫四世",
+          "avatar": "assets/avatars/anisya.webp"
+        },
+        {
+          "id": "maxim",
+          "name": "马克西姆 科兹耶夫十世",
+          "avatar": "assets/avatars/maxim.webp"
+        },
+        {
+          "id": "prasatige",
+          "name": "帕拉萨提 诺维亚六世",
+          "avatar": "assets/avatars/prasatige.webp"
+        },
+        {
+          "id": "jeremia",
+          "name": "耶利米亚 车尔尼四世",
+          "avatar": "assets/avatars/jeremia.webp"
+        },
+        {
+          "id": "semion",
+          "name": "西蒙 爱格霍夫十三世",
+          "avatar": "assets/avatars/semion.webp"
+        },
+        {
+          "id": "visage",
+          "name": "维萨戈 彼得罗夫三世",
+          "avatar": "assets/avatars/visage.webp"
+        }
+      ],
+      "requiredIds": [
+        "vodyanitsa",
+        "yevgeniya",
+        "anisya",
+        "maxim",
+        "prasatige",
+        "jeremia",
+        "semion",
+        "visage"
+      ],
+      "enemyIds": [
+        "fatui_line_infantry",
+        "fatui_biochemicals",
+        "fatui_towerguard",
+        "fatui_7thguard_captain",
+        "fatui_commander",
+        "fatui_mutant",
+        "fatui_commissar",
+        "fatui_houndtrainer",
+        "fatui_meteorology",
+        "fatui_ghost",
+        "fatui_psychics_marshal",
+        "Vesna_alter"
+      ],
+      "idleCount": 0,
+      "spoiler": true
+    }
+  ],
+  "generatedFrom": [
+    "game/data/campaign/campaign.json",
+    "game/data/content_manifest.json",
+    "game/data/maps/*.json"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "status": "planned",
+  "label": "COMING SOON",
+  "platform": "Windows",
+  "version": "待公布",
+  "releaseDate": "待公布",
+  "size": "待公布",
+  "notes": "Windows 发行包正在制作中。在发行包准备好之前，可以从源码运行整个项目。",
+  "requirements": [
+    {
+      "label": "操作系统",
+      "value": "待公布"
+    },
+    {
+      "label": "处理器",
+      "value": "待公布"
+    },
+    {
+      "label": "内存",
+      "value": "待公布"
+    },
+    {
+      "label": "显卡",
+      "value": "待公布"
+    },
+    {
+      "label": "存储",
+      "value": "待公布"
+    }
+  ],
+  "links": []
+}

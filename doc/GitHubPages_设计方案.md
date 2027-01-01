@@ -1,10 +1,11 @@
-# GitHub Pages 设计方案（v3 · 寒霜终端 · 多页面编排 + 网页 Splash）
+# GitHub Pages 设计方案（v4 · 寒霜终端 · 多页面编排 + 网页 Splash + 预览版实现记录）
 
-> 状态：**设计方案 v3（2027-01-01 修订；本轮不写任何网页代码）**。
+> 状态：**设计方案 v4（2027-01-01 修订；v4 已按本方案产出可预览的站点实现，见 §10）**。
 > 修订说明：
 > - v1「晨雪星序 · Night-Frost Editorial」（晨雪玻璃 / 书卷 / 宋体 / HFPoet）已被**推翻**；
 > - v2 已定：**科技风格「寒霜终端 · FROST TERMINAL」**、**HFPoet 退出网页方案**、新增**网页 Splash**；
-> - **v3（本版）新增**：用户确认要「**丰富详尽、各种次级页面（游戏介绍）都做、风格统一**」，且发行包/截图等**先用占位符占着**；据此把单页方案升级为**多页面站点编排**，技术选型从「零构建单页」调整为 **Astro 静态构建（默认零客户端 JS 框架）**，并补齐逐页大纲、共用外壳、占位符体系、数据单一真相与守卫。
+> - v3 已定：用户确认要「**丰富详尽、各种次级页面（游戏介绍）都做、风格统一**」，且发行包/截图等**先用占位符占着**；据此把单页方案升级为**多页面站点编排**，并补齐逐页大纲、共用外壳、占位符体系、数据单一真相与守卫。
+> - **v4（本版）新增**：① **预览版实现**（`site/`，47 个页面 + 404，零依赖 Node 静态生成器）；② **前端字符硬规则：任何用户可见内容禁用间隔号 U+00B7 与竖线 |**；③ 记录实际目录、构建/守卫命令、预览方式与已知限制（§10）。
 > - 本次只改 GitHub Pages 设计方案，**不改游戏本体 UI 与任何 `game/` 内容**。
 > 依据：项目内 `doc/UI部分专题/`、`game/data/` 实查（campaign / maps / units / skills）+ 本地 `dsh-ui-ux-pro-max` 设计库 + 联网风格调研（见 §8）。
 > 约束：遵守 `AGENTS.md`（§0.3 素材管线、§0.4 大型任务拆分、§12 规则公用/内容私用、§15 禁止平行系统、§8 依赖与边界）与 `CONVENTIONS.md`；不改 `game/`，不在仓库根创建 Godot 项目文件。
@@ -18,15 +19,16 @@
 | **风格** | **「寒霜终端 · FROST TERMINAL」**：Terminal CLI / 构建日志语法 × Dark Mode 深色层次 × 游戏夜渊—深霜—苍青—星霜色相与霜电路母题（详见 §4） |
 | **一句话** | 把整站做成**一个人的工作室的开发者终端与游戏档案**：全站同一套终端外壳、同一套 Token、同一套组件；首页负责「启动 + 总览」，次级页面把游戏介绍拆成**可深读的档案页**（玩法、五章、角色/敌人、画廊、开发日志、获取、工作室、架构、FAQ、致谢）。 |
 | **字体** | 思源黑体（Source Han Sans CN，OFL）+ JetBrains Mono（OFL）+ LXGW WenKai Lite（仅游戏引文，OFL）；**HFPoet 永久退出网页方案**（不下发、不转图） |
+| **前端字符禁令** | **任何用户可见内容不得出现间隔号 U+00B7（·）与竖线 |**：包括标题、正文、导航、按钮、标签、占位符、Splash 日志、meta description、alt、aria-label、OG 文本与 404。分隔改用 `/`、`//`、`—`、`，` 或 HTML 结构。数据中的禁用字符在输出时由 `clean()` 转写；`check_site.mjs` 机械扫描全部 HTML 可见文本与关键属性（先红后绿） |
 | **网页 Splash** | **只在首页 `/` 首次进入时播放**（终端启动序列 ~2.4s；任意点击/按键/ESC 跳过；会话一次；带 hash 深链接与 `prefers-reduced-motion` 直接跳过）。**次级页面不播 Splash**（分享链接直接到达内容），从页脚 `REPLAY INTRO` / `/?splash=1` 可重播。详见 §5 |
 | **信息架构** | **多页面**：首页 + 游戏介绍（总览 / 玩法与系统 / 章节索引 + 5 章详情 / 角色与敌人索引 + 自动档案）+ 画廊 + 开发日志索引/文章 + 获取 + 工作室（关于 / 技术与架构）+ FAQ + 致谢/许可 + 404；**任何页面从首页 ≤3 次点击可达**，全部页面在页脚「站点目录」与 `sitemap.xml` 列出 |
 | **统一风格的抓手** | ① 唯一 `tokens.css`（颜色/字号/间距/动效全部变量，页面不得写裸 hex）；② 固定外壳（Header/SubNav/Footer/PageHeader/面包屑）；③ 有限组件库（约 15 个，只能用现成组件拼页面）；④ 页面模板只有 4 种（Home / Index / Detail / Article）；⑤ CI 守卫 `check_site.mjs`（裸 hex、缺 alt、坏链、路由未登记、占位符未登记、数字硬编码、HFPoet 残留全部报错） |
 | **占位符** | 统一的 `<PlaceholderSlot>` 组件 + `placeholders.json` 台账：Release 下载包、截图、主视觉、OG 图、视频、缺失立绘/长文档案都**明确标注 `[ PLACEHOLDER // 待补充 ]`**，不放假链接、不伪造内容；`release.json` 状态驱动下载页（planned / preview / released） |
 | **数据单一真相** | 章节 ← `campaign.json` + 关卡 JSON；角色/敌人档案 ← `data/units/*.json`（codex 27 条）+ `data/skills/*.json`；数字 ← `facts.json`（带 `measured_at`）；美术 ← `gallery.json` + 游戏 `ui_asset_catalog.json`；不在页面手抄第二份 |
-| **技术路线** | **Astro 静态输出**（组件/布局复用 + 内容集合 + 官方图片优化 + 默认零客户端 JS），`site/` 目录 + GitHub Actions 构建上传 `site/dist`；`/Genshin_chess/` 子路径；不引入 React/Vue、不引入外部 CDN/追踪 |
+| **技术路线（v4 调整）** | **预览版实现为零依赖 Node 静态生成器**（`site/tools/sync_content.mjs → build.mjs → check_site.mjs`，只用 Node 内置模块，无需 npm install），`site/` 目录 + GitHub Actions 构建上传 `site/dist`；`/Genshin_chess/` 子路径；不引入 React/Vue、不引入外部 CDN/追踪。Astro 方案保留为后续可选迁移（见 §10） |
 | **站点地址** | `https://toasteroid.github.io/Genshin_chess/` |
 | **无障碍 / 性能底线** | WCAG 2.2 AA、对比度 ≥4.5:1、可见焦点、`prefers-reduced-motion`、LCP <2.5s、CLS <0.1、INP <200ms、每屏 ≤2 个主动效；每页唯一 `title/description/canonical/h1` |
-| **本轮已完成** | 多页面编排（§6）、占位符体系（§6.6）、逐页大纲、Astro 方案与守卫（§7）、Splash 规则收窄到首页；上一轮已完成插件安装与设计调研 |
+| **本轮已完成** | 可预览实现：47 个页面 + 404（首页、游戏介绍、玩法与系统、5 章详情、角色/敌人索引 + 27 档案、画廊、开发日志 + 3 篇文章、获取、工作室、技术与架构、FAQ、致谢）；Splash；占位符体系；数据单一真相；字体子集化；站点守卫 3856 项通过（§10） |
 
 ---
 
@@ -264,6 +266,13 @@
 9. **可达性**：每个页面必须能从首页 ≤3 次点击到达；每个页面在页脚站点目录与 sitemap 登记。
 10. **守卫兜底**：§7.3 的 `check_site.mjs` 在构建前强制运行，失败则不允许部署。
 
+### 4.12 前端字符硬规则（用户口径，2027-01-01）
+
+- **任何用户可见内容禁用两个字符**：间隔号 `·`（U+00B7）与竖线 `|`（U+007C）。覆盖范围：页面标题（含 `<title>` 与 meta description）、正文、导航、按钮、标签、占位符文案、Splash 日志、alt、aria-label、OG 文本、错误页、页脚，以及脚本生成后显示给用户的字符串。
+- 允许的替代：`/`、`//`、`—`、`：`、`，`、空格，或 CSS/HTML 结构（列表、分隔线）。
+- 数据层（campaign.json、units、skills 等）里原本带的 `·`（如章节名「第一次军事演习·上」、人名「阿廖沙·林德贝克五世」）在输出时统一由 `clean()` 转写为空格、`|` 转写为 `/`；**不修改游戏数据本身**。
+- 机械守卫：`site/tools/check_site.mjs` 扫描全部生成 HTML 的可见文本节点与 `title/alt/aria-label/content/placeholder/value/data-*` 属性，并扫描内容源文件；任一处命中即失败。先红后绿的验证方式：临时在文案里插入 `·` 与 `|`，运行守卫应报 FAIL，移除后恢复 PASS。
+
 ---
 
 ## 5. 网页 Splash 规范（仅首页首次进入）
@@ -281,11 +290,11 @@
 |---|---|---|
 | 0.00–0.30s | `#040912` 底 + 蓝图网格淡入；中心光标闪烁；扫描线 ≤3% | — |
 | 0.30–0.90s | 中央 **霜星纹章** SVG 线描：六角晶格外框 + 四芒苍星 + 十字准星（stroke-dashoffset，苍青→星白） | 左上 mono：`LUNAR-FLARE STUDIOS // BOOT` |
-| 0.90–1.80s | 日志逐行出现（每行 ~160ms；`>` 苍青，字段月银，值星白，`0 FAIL` 终端绿） | `> ENGINE    GODOT 4.7.2 · GDSCRIPT`<br>`> CHAPTERS  5 / 5 PLAYABLE`<br>`> CONTENT   37 UNITS · 62 SKILLS · 10 MAPS`<br>`> QUALITY   336 SUITES · 11,578 ASSERTIONS · 0 FAIL`<br>`> STUDIO    SOLO · LUNAR-FLARE STUDIOS` |
+| 0.90–1.80s | 日志逐行出现（每行 ~160ms；`>` 苍青，字段月银，值星白，`0 FAIL` 终端绿） | `> ENGINE    GODOT 4.7.2 / GDSCRIPT`<br>`> CHAPTERS  5 / 5 PLAYABLE`<br>`> CONTENT   37 UNITS / 62 SKILLS / 10 MAPS`<br>`> QUALITY   362 SUITES / 12,325 ASSERTIONS / 0 FAIL`<br>`> STUDIO    SOLO / LUNAR-FLARE STUDIOS` |
 | 1.80–2.20s | 纹章收缩为标题星标；中央定格标题 + 底部 1px 进度线走满 | `THE SILENT SPRING`（Mono Bold 宽字距）+ `寂静的春天`（思源黑体 Bold）；`[ CLICK / ANY KEY TO SKIP ]` |
 | 2.20–2.40s | 覆盖层 `opacity 1→0`（0.2s）；Hero 已在其下绘制；结束后移除节点；焦点回 `<main>` | — |
 
-> 数字为 2026-12-31 实测（336 套件 / 11,578 断言 / 0 失败；317 个 GDScript；37 单位 / 62 技能 / 10 地图；177 UI key / 207 文件）；实施时统一读 `facts.json`（含 `measured_at`），**禁止多处硬编码**。
+> 数字为 2027-01-01 实测（362 套件 / 12,325 断言 / 0 失败，WALL 95.2s；328 个 GDScript；37 单位 / 62 技能 / 10 地图；182 UI key / 168 个已存在资源文件）；页面与 Splash 统一读 `facts.json`（含 `measured_at`），**禁止多处硬编码**。
 
 ### 5.3 触发 / 跳过 / 回退规则（硬性）
 
@@ -703,7 +712,8 @@ BaseLayout
 
 | 方案 | 评估 | 结论 |
 |---|---|---|
-| **Astro 静态输出** | 20+ 页 + 27 个自动档案页 + 共用 Layout/组件 + 内容集合 + 官方图片优化（AVIF/WebP）+ 默认零客户端框架；适合多页面丰富站点并保持统一；构建只需 Node（GitHub Actions 标准流程） | **采用（v3）** |
+| **Astro 静态输出** | 20+ 页 + 27 个自动档案页 + 共用 Layout/组件 + 内容集合 + 官方图片优化（AVIF/WebP）+ 默认零客户端框架；适合多页面丰富站点并保持统一；构建只需 Node（GitHub Actions 标准流程） | 原推荐；**v4 预览版改用零依赖 Node 静态生成器**（功能等价、免 npm 依赖），Astro 保留为后续可选迁移 |
+| **零依赖 Node 静态生成器（v4 预览版实际采用）** | `tools/sync_content.mjs` + `tools/build.mjs` + `tools/check_site.mjs` + `tools/serve.mjs`；共用 layout/组件函数；静态输出；无 npm 依赖、构建秒级；40+ 页面可完全数据驱动 | **预览版采用（见 §10）** |
 | 纯静态手写 HTML | 单页时可行；多页面会有 20+ 份 header/footer/章节卡副本 → 天然形成「平行数据面」，违反项目对单一真相的纪律 | 不采用（仅作极简回退） |
 | 自研 Node 模板生成器 | 零依赖、可完全可控；但要自己维护模板/转义/图片管线/内容 schema | 不采用（如无法使用 npm 再退回） |
 | React/Vue/Next | 对静态展示站过重，客户端 JS 多，违背极简 | 不采用 |
@@ -910,10 +920,57 @@ site/
 
 ---
 
-## 9. 下一步建议（待你确认后进入实施）
+## 9. 下一步建议
 
-1. 确认 **Astro 技术路线**（推荐）或选择零依赖模板生成器。
-2. 确认页面清单/导航（§6.1）与角色档案范围（27 个 codex 自动页；10 个无 codex 单位不建页）。
-3. 确认 Splash 仅在首页（默认）及 2.4s 文案；确认剧透折叠策略与「剧透模式」是否需要。
-4. 按 P0 → P1 → P2 → P3 实施；实施前先用占位符与背景网格搭出全站骨架与统一外壳，再填内容与正式素材。
-5. 正式素材（Hero 主视觉、发行包、截图、OG 图）到位后，仅替换 `gallery.json` / `release.json` / `placeholders.json` 对应条目，不改页面代码。
+1. 审阅预览版（§10），提出修改建议；视觉与文案定稿。
+2. 正式素材（实机截图、发行包、宣传视频、OG 图）到位后替换占位符与 `release.json`。
+3. 在 GitHub 仓库 Settings → Pages 将 Source 设为 GitHub Actions，启用线上站点。
+4. 可选：接入命令面板搜索、更多开发日志、Astro 迁移评估。
+
+---
+
+## 10. 预览版实现记录（2027-01-01）
+
+### 10.1 实际采用的实现
+
+- **零依赖 Node 静态生成器**（不引入 Astro/npm 依赖；`package.json` 只声明脚本）：
+  - `site/tools/sync_content.mjs`：读 `game/data/campaign/campaign.json`、`content_manifest.json`、`maps/*.json`、`units/*.json`、`skills/*.json`、`reactions/*.json`、`ui_asset_catalog.json`，生成 `site/src/data/generated/{chapters,units,facts}.json`。
+  - `site/tools/build.mjs` + `site/tools/lib/{core,ui}.mjs` + `site/tools/pages/{home,intro,media,misc}.mjs`：生成 47 个页面 + `404.html` + `sitemap.xml` + `robots.txt` 到 `site/dist`。
+  - `site/tools/check_site.mjs`：**3856 项站点守卫**（数据一致性、页面结构、meta、禁用字符、图片 alt/尺寸、本地链接、占位符台账、release 状态、裸 hex、HFPoet、Splash 仅首页、内容源禁用字符、旧数字残留）。
+  - `site/tools/serve.mjs`：本地预览服务器（支持 `/Genshin_chess/` 前缀，404 也走样式）。
+  - `site/tools/prepare_assets.py`（PIL 优化官方素材为 WebP/头像）、`site/tools/subset_fonts.py`（fontTools 子集化 woff2）。
+- **样式与脚本**：`src/styles/tokens.css`（全部设计令牌 + @font-face，唯一颜色真源）、`site.css`（布局与组件）、`splash.css`（仅首页内联）、`src/scripts/app.js`（Splash 跳过/会话、移动菜单、筛选、灯箱）。
+- **页面清单（47 + 404）**：`/`、`/intro/`、`/intro/gameplay/`、`/intro/chapters/` + 5 章详情（`fairy-village` `betegale-lake` `training-camp-i` `training-camp-ii` `avengers`）、`/intro/characters/` + 27 个档案页、`/gallery/`、`/devlog/` + 3 篇文章、`/download/`、`/studio/`、`/studio/stack/`、`/faq/`、`/credits/`、`/404.html`。
+- **Splash**：只在首页；内联关键 CSS + 头部小脚本决定是否播放（`?splash=0`、hash、会话标记、prefers-reduced-motion 跳过；`?splash=1` 重播；任意键/指针跳过；CSS 自带自动淡出兜底）；结束或跳过后移除节点并清理 `splash-on` 类。
+- **数据单一真相**：页面不手写章节、角色、技能与关键数字；数字来自 `facts.json`：2027-01-01 实测 362 套件 / 12,325 断言 / 0 失败 / WALL 95.2s；328 个 GDScript；37 单位 / 62 技能 / 10 地图；182 UI key / 168 个已存在资源文件；27 条 codex 档案（10 可操作角色 + 17 敌人）。
+- **字体**：思源黑体 Regular/Bold、JetBrains Mono Regular/Medium/Bold、霞鹜文楷 Lite，均自托管 woff2 子集（按站点实际用字生成，总大小约 0.9 MB），OFL 许可原文放 `site/public/fonts/licenses/`；**未复制 HFPoet**。
+- **素材**：5 张官方插画/界面背景 WebP + 27 个头像 WebP，来源登记 `site/public/assets/asset_manifest.json`；Hero 复用官方第一章插画（未做拼贴）；新美术需求仍走 `game_material` 管线（需用户审批）。
+
+### 10.2 预览方式
+
+```bash
+node site/tools/sync_content.mjs
+node site/tools/build.mjs
+node site/tools/check_site.mjs
+cd site && node tools/serve.mjs
+# 打开 http://127.0.0.1:8899/Genshin_chess/
+```
+
+- 已在本机验证：首页 Splash（播放、3 秒自动消失、Esc 跳过、会话不重播、次级页不播）、章节/角色/画廊/日志/获取/工作室/FAQ/致谢/404 页面、画廊筛选与灯箱、角色筛选（可操作 10 / 敌人 17）、移动端 500px 宽度布局与全屏菜单、字体子集加载、守卫 3856 项 PASS。
+- `.github/workflows/pages.yml` 已就绪：push 到 master 时依次执行 sync → build → check → 上传 `site/dist` 并部署 Pages；**需用户在 GitHub Settings → Pages 把 Source 设为 GitHub Actions 才会线上发布**。
+
+### 10.3 占位符现状（尚未到位的正式素材）
+
+- Release：`release.json` 仍为 `planned`（COMING SOON）；下载页按钮为不可点的占位，发行版主视觉占位。
+- 截图与视频：每章 2 张画面占位（`chapter-shot-1/2`）、画廊 4 个占位、`trailer` 登记未用。
+- 角色长文档案：27 个档案页均显示 `character-bio` 占位。
+- OG 图暂指向 Hero 官方插画；未启用 sitemap 之外的额外页型 OG 模板。
+
+### 10.4 已知限制
+
+1. 预览服务器仅绑定 127.0.0.1:8899；GitHub Pages 尚未由用户开启（workflow 已准备）。
+2. 角色档案长文与实机截图/发行包为占位；FAQ 中价格、系统需求、发行日期等标为待公布。
+3. 旧文档中的过时计数（AGENTS §0.1 / README / BUILD）未在本轮同步，属另一文档同步任务。
+4. 未接入站内搜索/命令面板（设计中的可选 P3）。
+5. 未做真实多浏览器回归（仅本机 Chrome/Edge 内核验证）；未跑 axe 自动化扫描。
+6. 字体子集基于当前站点用字；新增内容后需重跑 `subset_fonts.py` 并重建。
